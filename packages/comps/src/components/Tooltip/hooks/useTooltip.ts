@@ -1,7 +1,7 @@
 /**
  * Tooltip 的策略层：组合触发器交互与浮层定位，并叠加「触发器尺寸变化时自动隐藏」
  */
-import { useControllableState, useKeyboardLayer, useLatestCallback, useResizeObserver } from 'hooks'
+import { useControllableState, useKeyboardLayer, useLatestCallback, useResizeObserver, useTheme } from 'hooks'
 import type { FocusEvent as ReactFocusEvent } from 'react'
 import { useMemo, useRef } from 'react'
 import { Z } from '../../../constants/z-index'
@@ -26,6 +26,8 @@ export function useTooltip(options: UseTooltipOptions) {
     escToClose = true,
     zIndex,
   } = options
+
+  const [theme] = useTheme()
 
   const triggerRef = useRef<HTMLDivElement>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
@@ -80,6 +82,7 @@ export function useTooltip(options: UseTooltipOptions) {
     placement,
     offset,
     arrow,
+    bordered: theme !== 'light',
     boundaryPadding: 8,
     /** 启用智能翻面：当首选位置（如 top）空间不足时，自动使用相反方向（如 bottom），反之亦然 */
     flip: true,

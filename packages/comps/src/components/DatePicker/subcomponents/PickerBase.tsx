@@ -161,7 +161,7 @@ export const PickerBase = memo<PickerBaseProps>(({
             if (phase === 'open') setRevealComplete(true)
           },
         } }
-        className={ cn('rounded-[20px] bg-background shadow-card', theme !== 'light' && 'ring-1 ring-inset ring-border') }
+        className={ cn('rounded-[20px] bg-background shadow-card dark:shadow-none', theme !== 'light' && 'ring-1 ring-inset ring-border') }
       >
         { /* 箭头贴住浮层锚边，与外壳一起淡入淡出，不参与内容的高度裁切 */ }
         { arrowProps && <FloatingArrow { ...arrowProps } /> }

@@ -82,7 +82,7 @@ function InnerSelect<T extends string | string[] = string, Tag extends SizeTrans
     error,
     errorMessage,
     bordered = theme !== 'light',
-    shadowed = true,
+    shadowed = theme === 'light',
   } = props
 
   const isCascading = useMemo(() => options.some((opt) => opt.children && opt.children.length > 0), [options])

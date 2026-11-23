@@ -221,7 +221,7 @@ const InnerContextMenu = ({
       show={ isOpen }
       ref={ menuRef }
       className={ cn(
-        'fixed z-dropdown flex flex-col gap-1 rounded-[20px] bg-background p-2 shadow-card',
+        'fixed z-dropdown flex flex-col gap-1 rounded-[20px] bg-background p-2 shadow-card dark:shadow-none dark:border dark:border-border',
         className,
       ) }
       role="menu"

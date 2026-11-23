@@ -5,10 +5,10 @@ export function getDrawerClasses(
   baseClasses: string = '',
 ) {
   const positionClasses = {
-    top: 'top-0 left-0 right-0',
-    bottom: 'bottom-0 left-0 right-0',
-    left: 'top-0 left-0 bottom-0',
-    right: 'top-0 right-0 bottom-0',
+    top: 'top-0 left-0 right-0 dark:border-b',
+    bottom: 'bottom-0 left-0 right-0 dark:border-t',
+    left: 'top-0 left-0 bottom-0 dark:border-r',
+    right: 'top-0 right-0 bottom-0 dark:border-l',
   }
 
   return `${baseClasses} ${positionClasses[position]}`

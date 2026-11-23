@@ -267,7 +267,7 @@ export const SearchBar = memo<SearchBarProps>(({
             role="listbox"
             className={ cn(
               'absolute top-10 left-0 z-dropdown w-full mx-auto mt-1 flex max-h-80 flex-col overflow-hidden',
-              'rounded-[20px] bg-background p-2 shadow-card text-text',
+              'rounded-[20px] bg-background p-2 shadow-card dark:shadow-none text-text',
               theme !== 'light' && 'border border-border',
             ) }
             variants={ CONTAINER_VARIANTS }

@@ -83,15 +83,15 @@ function TestPage() {
   ]
 
   return (
-    <div className="h-screen overflow-auto bg-background text-text">
+    <div className="bg-background text-text h-screen overflow-auto">
       <ThemeToggle></ThemeToggle>
 
       <div className="space-y-12 px-6 py-8">
         { /* Example 1: Declarative API */ }
-        <section className="space-y-6">
-          <h2 className="text-3xl font-bold text-text">Declarative API</h2>
+        <section className="relative z-10 space-y-6">
+          <h2 className="text-text text-3xl font-bold">Declarative API</h2>
           <Navbar
-            className="bg-background2/80 py-4 backdrop-blur-md border border-border rounded-lg"
+            className="bg-background2/80 border-border rounded-lg border py-4 backdrop-blur-md"
             items={ navItems }
             activeItem={ activeTab }
             onItemClick={ (id) => handleTabChange(id as NavItemId) }
@@ -100,8 +100,8 @@ function TestPage() {
 
         { /* Example 2: Imperative API */ }
         <section className="space-y-6">
-          <h2 className="text-3xl font-bold text-text">Imperative API</h2>
-          <Navbar className="bg-background2/60 py-4 backdrop-blur-md border border-border rounded-lg">
+          <h2 className="text-text text-3xl font-bold">Imperative API</h2>
+          <Navbar className="bg-background2/60 border-border rounded-lg border py-4 backdrop-blur-md">
             <NavbarItem active={ activeTab === 'home' } onClick={ () => handleTabChange('home') } className="text-text">
               <Home size={ 16 } className="mr-1" /> Home
             </NavbarItem>
@@ -110,7 +110,7 @@ function TestPage() {
               hasDropdown
               active={ isParentActive('products', 'products-') }
               className="text-text"
-              dropdownContent={
+              dropdownContent={ 
                 <>
                   <NavbarDropdownItem
                     icon={ <Layers size={ 16 } /> }
@@ -154,7 +154,7 @@ function TestPage() {
               hasDropdown
               active={ isParentActive('resources', 'resources-') }
               className="text-text"
-              dropdownContent={
+              dropdownContent={ 
                 <>
                   <NavbarDropdownItem
                     icon={ <BookOpen size={ 16 } /> }
@@ -188,7 +188,6 @@ function TestPage() {
           </Navbar>
         </section>
       </div>
-
     </div>
   )
 }

@@ -122,7 +122,7 @@ export interface CascaderProps<Tag extends SizeTransitionTag = 'div'> extends Ca
   bordered?: boolean
   /**
    * 下拉面板是否显示阴影（不影响 trigger，trigger 默认无阴影，可用 className 自定义）
-   * @default true
+   * @default light: true, dark: false
    */
   shadowed?: boolean
   /**

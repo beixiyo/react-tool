@@ -64,7 +64,10 @@ export const Drawer = memo(({
     onKeyDown: onClose,
   })
 
-  const drawerClasses = getDrawerClasses(position, 'absolute bg-background shadow-lg transition-all duration-300 ease-in-out')
+  const drawerClasses = getDrawerClasses(
+    position,
+    'absolute bg-background shadow-lg dark:shadow-none dark:border-border transition-all duration-300 ease-in-out',
+  )
   const transformClass = getTransformClass()
 
   return (

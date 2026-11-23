@@ -75,7 +75,7 @@ const InnerCascader = <Tag extends SizeTransitionTag = 'div'>({ ref, ...props }:
     optionClickIgnoreSelector = DEFAULT_OPTION_CLICK_IGNORE_SELECTOR,
 
     bordered = theme !== 'light',
-    shadowed = true,
+    shadowed = theme === 'light',
     searchable = false,
     enableScrollAnimation = true,
 

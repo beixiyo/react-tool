@@ -12,7 +12,7 @@ export const NavbarDropdown = memo(
       <motion.div
         role="menu"
         className={ cn(
-          'flex w-48 flex-col gap-1 overflow-hidden rounded-[20px] border border-border bg-background/95 p-2 shadow-card backdrop-blur-md',
+          'flex w-48 flex-col gap-1 overflow-hidden rounded-[20px] bg-background/95 p-2 shadow-card dark:shadow-none dark:border dark:border-border backdrop-blur-md',
           className,
         ) }
         initial={ { opacity: 0, y: -5 } }

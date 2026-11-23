@@ -169,7 +169,8 @@ export const Popover = memo(({ ref, ...props }: PopoverProps) => {
             ? -1
             : undefined }
           className={ cn(
-            'z-popover rounded-2xl outline-none bg-background drop-shadow-card',
+            'z-popover rounded-2xl outline-none bg-background',
+            theme === 'light' && 'drop-shadow-card',
             bordered && 'border border-border',
             contentClassName,
             arrowProps && 'overflow-visible',

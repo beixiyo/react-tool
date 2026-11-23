@@ -65,7 +65,7 @@ export const DrawerFramer = memo(({
     onKeyDown: onClose,
   })
 
-  const drawerClasses = getDrawerClasses(position, 'absolute bg-background text-text shadow-lg')
+  const drawerClasses = getDrawerClasses(position, 'absolute bg-background text-text shadow-lg dark:shadow-none dark:border-border')
   const motionProps = getMotionProps()
 
   const Content = (

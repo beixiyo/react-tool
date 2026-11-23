@@ -296,7 +296,8 @@ const InnerModal = ({ ref, ...props }: ModalProps) => {
             aria-labelledby={ dialogLabelledby }
             tabIndex={ -1 }
             className={ cn(
-              'relative flex flex-col max-h-[90vh] rounded-[20px] bg-background text-text shadow-card',
+              'relative flex flex-col max-h-[90vh] rounded-[20px] bg-background text-text',
+              theme === 'light' && 'shadow-card',
               bordered && 'border border-border',
               shouldAutoHeight && 'h-fit',
               /** 仅在未提供有效宽度时使用兜底类，避免与下方 style.width 语义冲突（区分 undefined 与 0/''） */

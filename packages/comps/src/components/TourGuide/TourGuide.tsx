@@ -393,7 +393,7 @@ export const TourGuide = memo(
             <div
               ref={ tourRef }
               className={ cn(
-                'absolute bg-background rounded-lg shadow-xl p-5 max-w-md w-full',
+                'absolute bg-background rounded-lg shadow-xl dark:shadow-none dark:border dark:border-border p-5 max-w-md w-full',
                 'transition-all duration-(--tour-animation-duration) ease-in-out',
               ) }
               style={ {
