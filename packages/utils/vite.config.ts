@@ -20,6 +20,7 @@ export default defineConfig({
       entry: {
         index: fileURLToPath(new URL('./src/index.ts', import.meta.url)),
         tool: fileURLToPath(new URL('./src/tool.ts', import.meta.url)),
+        'theme/index': fileURLToPath(new URL('./src/theme/index.ts', import.meta.url)),
         /**
          * 目录型入口输出到 `<dir>/index.js`，与声明文件 `<dir>/index.d.ts` 同目录；
          * 若输出为 `keyboard.js`，根入口 d.ts 的 `export * from './keyboard'` 会先命中无类型的 .js

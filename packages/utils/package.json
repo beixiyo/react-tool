@@ -37,6 +37,16 @@
         "default": "./dist/markdown/index.js"
       }
     },
+    "./theme": {
+      "require": {
+        "types": "./dist/theme/index.d.ts",
+        "default": "./dist/theme/index.cjs"
+      },
+      "import": {
+        "types": "./dist/theme/index.d.ts",
+        "default": "./dist/theme/index.js"
+      }
+    },
     "./tool": {
       "require": {
         "types": "./dist/tool.d.ts",
