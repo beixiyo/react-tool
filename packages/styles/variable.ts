@@ -9,10 +9,10 @@ export default {
 
     // ✍️ 文字颜色 —— 分级控制（按设计稿更新）
     text: '0 0 0', // #000000
-    text2: '0 0 0', // #000000 70% (通过 alpha 控制)
-    text3: '0 0 0', // #000000 50% (通过 alpha 控制)
-    text4: '0 0 0', // #000000 30% (通过 alpha 控制)
-    textDisabled: '0 0 0', // #000000 10% (通过 alpha 控制)
+    text2: '77 77 77',
+    text3: '128 128 128',
+    text4: '179 179 179',
+    textDisabled: '204 204 204',
     textSpecial: '255 255 255', // #FFFFFF (Special content)
 
     // 📏 边框 —— 按设计稿更新
@@ -117,10 +117,10 @@ export default {
 
     // ✍️ 文字颜色 —— 反转对比
     text: '249 250 251',
-    text2: '156 163 175',
-    text3: '156 163 175',
-    text4: '107 114 128',
-    textDisabled: '107 114 128',
+    text2: '174 175 176',
+    text3: '125 125 126',
+    text4: '75 75 75',
+    textDisabled: '50 50 50',
     textSpecial: '0 0 0',
 
     // 📏 边框 —— 用于组件分界

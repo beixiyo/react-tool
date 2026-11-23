@@ -13,12 +13,12 @@ export default {
         background5: 'rgb(var(--background5) / <alpha-value>)',
 
         text: 'rgb(var(--text) / <alpha-value>)',
-        text2: 'rgb(var(--text2) / 0.7)', // 70% 透明度，语义化使用
-        text3: 'rgb(var(--text3) / 0.5)', // 50% 透明度，语义化使用
-        text4: 'rgb(var(--text4) / 0.3)', // 30% 透明度，语义化使用
-        textDisabled: 'rgb(var(--textDisabled) / 0.1)', // 10% 透明度，语义化使用
+        text2: 'rgb(var(--text2) / <alpha-value>)',
+        text3: 'rgb(var(--text3) / <alpha-value>)',
+        text4: 'rgb(var(--text4) / <alpha-value>)',
+        textDisabled: 'rgb(var(--textDisabled) / <alpha-value>)',
         textSpecial: 'rgb(var(--textSpecial) / <alpha-value>)',
-        iconColor: 'rgb(var(--text4) / 0.5)',
+        iconColor: 'rgb(var(--text) / 0.5)',
 
         border: 'rgb(var(--border) / <alpha-value>)',
         border2: 'rgb(var(--border2) / <alpha-value>)',
