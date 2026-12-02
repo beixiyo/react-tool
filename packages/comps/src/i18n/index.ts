@@ -1,6 +1,7 @@
 import type { TFunction, Translations, TypedTFunction } from 'i18n'
 import { I18n, LANGUAGES } from 'i18n'
-import { useLanguage, useT as useBaseT } from 'i18n/react'
+import { I18nStateContext, useLanguage, useT as useBaseT } from 'i18n/react'
+import { use } from 'react'
 import { allResources } from './resources'
 
 /**
@@ -22,6 +23,13 @@ export * from './resources'
  * 导出 i18n hooks
  */
 export { useLanguage }
+
+/**
+ * 获取当前界面语言，无 I18nProvider 时与 useT 一致回退到英文
+ */
+export function useCompsLanguage(): string {
+  return use(I18nStateContext)?.language ?? LANGUAGES.EN_US
+}
 
 /**
  * 获取 Comps 的翻译资源类型

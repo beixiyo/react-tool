@@ -33,6 +33,7 @@ packages/app/src/generated/
 # AI
 .playwright-cli
 .pi
+.worktrees/
 
 # 训练模型图片
 src/views/trainModel/img

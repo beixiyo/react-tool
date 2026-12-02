@@ -39,7 +39,7 @@ export const MessageView = memo<MessageViewProps>((props) => {
     <div
       className={ cn(
         'flex items-start gap-3 px-5 py-3.5',
-        'rounded-2xl shadow-toast',
+        'rounded-2xl shadow-toast dark:shadow-none',
         styles.bg,
         className,
       ) }
@@ -55,7 +55,6 @@ export const MessageView = memo<MessageViewProps>((props) => {
           <Icon
             className={ cn(
               'size-full',
-              styles.accent,
               variant === 'loading' && 'size-4',
             ) }
           />
@@ -66,7 +65,6 @@ export const MessageView = memo<MessageViewProps>((props) => {
         ref={ contentRef }
         className={ cn(
           'max-w-[min(72vw,360px)] wrap-break-word text-center text-sm font-semibold leading-5.5',
-          styles.accent,
           contentClassName,
         ) }
       >

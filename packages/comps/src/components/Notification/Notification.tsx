@@ -76,7 +76,7 @@ const InnerNotification = ({ ref, ...props }: NotificationProps) => {
             'fixed',
             positionStyle.container,
             'flex items-start gap-3 px-4 py-3 min-w-[320px] max-w-105',
-            'rounded-lg shadow-toast',
+            'rounded-lg shadow-toast dark:shadow-none dark:border dark:border-border',
             styles.bg,
             className,
           ) }

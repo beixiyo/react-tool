@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { cn } from 'utils'
 import { INTERNAL_DATA_ATTR } from '../../../constants/dataAttributes'
-import { useT } from '../../../i18n'
+import { useCompsLanguage, useT } from '../../../i18n'
 import { usePanelKeyboardNavigation } from '../hooks'
 import type { PromptPanelProps } from '../types'
 import {
@@ -35,6 +35,7 @@ export const PromptPanel = memo<PromptPanelProps>(
     onHighlightChange,
   }) => {
     const t = useT()
+    const language = useCompsLanguage()
     const panelRef = useRef<HTMLDivElement>(null)
     const searchInputRef = useRef<HTMLInputElement>(null)
     const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -224,7 +225,11 @@ export const PromptPanel = memo<PromptPanelProps>(
                             { !!template.createdAt && (
                               <span className="inline-flex items-center gap-1">
                                 <Clock className="size-3.5" />
-                                { new Date(template.createdAt).toLocaleDateString() }
+                                { new Intl.DateTimeFormat(language, {
+                                  year: 'numeric',
+                                  month: 'short',
+                                  day: 'numeric',
+                                }).format(new Date(template.createdAt)) }
                               </span>
                             ) }
                             { template.tags?.slice(0, 2).map((tag) => (

@@ -37,12 +37,12 @@ export const TaskBannerBar = memo<TaskBannerBarProps>((props) => {
   /**
    * 只有 pending 与 default notice 换成 button3 灰底
    *
-   * `neutral` 必须保留 Message 自带的深色半透明底：它的文字色是 `text-background`，
+   * `neutral` 必须保留 Message 自带的深色半透明底：它的文字色是 `text-white`，
    * 曾被一并换成 button3 浅底，白字压白底整条只剩一块空白卡片（录音页按 FN 的被拦提示）
    */
   const neutralSurface = item.status === 'pending' || (item.status === 'notice' && (!item.variant || item.variant === 'default'))
   const cardClassName = cn(
-    'min-h-12 items-center gap-2 rounded-3xl py-3.5 px-3 shadow-toast',
+    'min-h-12 items-center gap-2 rounded-3xl py-3.5 px-3',
     neutralSurface && 'bg-button3',
     item.className,
   )
@@ -118,7 +118,7 @@ export const TaskBannerBar = memo<TaskBannerBarProps>((props) => {
 
             { item.status === 'failed' && (
               <div
-                className={ cn('flex h-12 items-center gap-2 rounded-3xl bg-background px-3 py-2 shadow-[0_8px_32px_rgb(0_0_0/15%)]', item.className) }
+                className={ cn('flex h-12 items-center gap-2 rounded-3xl bg-background px-3 py-2 shadow-[0_8px_32px_rgb(0_0_0/15%)] dark:shadow-none dark:border dark:border-border', item.className) }
               >
                 { item.failureThumbnail }
                 <span className={ cn('min-w-0 flex-1 truncate text-sm font-normal leading-5 text-text3', item.contentClassName) }>

@@ -67,7 +67,7 @@ const COMPONENT_CATEGORIES: Record<string, CategoryValue> = {
   loading: 'functional',
   icon: 'functional',
   closeBtn: 'functional',
-  customSuspense: 'functional',
+  lazyMount: 'functional',
   navbar: 'functional',
   arrow: 'functional',
   floatingArrow: 'functional',

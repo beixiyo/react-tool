@@ -13,52 +13,50 @@ export const STACK_TOP_OFFSET = 64
 export const STACK_GAP = 12
 export const STACK_BOTTOM_MARGIN = 16
 
+const SOLID_BORDER = 'dark:border dark:border-border'
+
+/**
+ * 各变体外观（底色、文字色、深色边框统一挂在根节点 `bg`，内层文字与图标继承 `currentColor`，
+ * 便于外部仅通过 `className` 一次性覆盖底色、前景色与边框）
+ */
 export const variantStyles = {
   default: {
-    accent: 'text-text2',
-    bg: 'bg-background text-text',
+    bg: `bg-background text-text2 ${SOLID_BORDER}`,
     icon: Info,
     iconBg: 'bg-background2',
   },
   success: {
-    accent: 'text-success',
-    bg: 'bg-background text-text',
+    bg: `bg-background text-success ${SOLID_BORDER}`,
     icon: CheckCircle,
     iconBg: 'bg-successBg',
   },
   warning: {
-    accent: 'text-warning',
-    bg: 'bg-background text-text',
+    bg: `bg-background text-warning ${SOLID_BORDER}`,
     icon: AlertTriangle,
     iconBg: 'bg-warningBg',
   },
   danger: {
-    accent: 'text-danger',
-    bg: 'bg-background text-text',
+    bg: `bg-background text-danger ${SOLID_BORDER}`,
     icon: AlertCircle,
     iconBg: 'bg-dangerBg',
   },
   error: {
-    accent: 'text-danger',
-    bg: 'bg-background text-text',
+    bg: `bg-background text-danger ${SOLID_BORDER}`,
     icon: AlertCircle,
     iconBg: 'bg-dangerBg',
   },
   info: {
-    accent: 'text-info',
-    bg: 'bg-background text-text',
+    bg: `bg-background text-info ${SOLID_BORDER}`,
     icon: Info,
     iconBg: 'bg-infoBg',
   },
   loading: {
-    accent: 'text-background',
-    bg: 'bg-text/70',
+    bg: 'bg-black/70 text-white',
     icon: Loader2,
     iconBg: '',
   },
   neutral: {
-    accent: 'text-background',
-    bg: 'bg-text/70',
+    bg: 'bg-black/70 text-white',
     icon: Loader2,
     iconBg: '',
   },

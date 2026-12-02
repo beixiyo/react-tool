@@ -25,7 +25,7 @@ export const jaJP = {
     headerOrder: 'ym',
     addTime: '時間を追加',
     addEndTime: '終了時刻を追加',
-    endBeforeStart: '終了時刻は開始時刻より後に設定してください。',
+    endBeforeStart: '終了時刻は開始時刻以降に設定してください。',
     quickTime: 'クイック時刻',
     confirm: '確定',
     /** 日期面板弹层（dialog）的无障碍名称 */

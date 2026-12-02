@@ -12,6 +12,7 @@ export const LANGUAGES = {
   ZH_TW: 'zh-TW',
   EN_US: 'en-US',
   JA_JP: 'ja-JP',
+  IT_IT: 'it-IT',
   FR_FR: 'fr-FR',
   DE_DE: 'de-DE',
   KO_KR: 'ko-KR',

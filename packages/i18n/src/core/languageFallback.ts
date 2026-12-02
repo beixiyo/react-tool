@@ -13,6 +13,7 @@ export const LANGUAGE_TO_LOCALE: LanguageToLocaleMap = {
   en: ['en-US'],
   zh: ['zh-CN'],
   ko: ['ko-KR'],
+  it: ['it-IT'],
   fr: ['fr-FR'],
   de: ['de-DE'],
   es: ['es-ES'],

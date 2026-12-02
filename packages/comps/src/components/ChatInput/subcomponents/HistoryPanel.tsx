@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { memo, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { cn } from 'utils'
 import { INTERNAL_DATA_ATTR } from '../../../constants/dataAttributes'
-import { useT } from '../../../i18n'
+import { useCompsLanguage, useT } from '../../../i18n'
 import { usePanelKeyboardNavigation } from '../hooks'
 import type { HistoryPanelProps } from '../types'
 import {
@@ -23,6 +23,7 @@ import {
 export const HistoryPanel = memo<HistoryPanelProps>(
   ({ visible, loading = false, highlightedIndex, histories, className, onHistorySelect, onHistoryDelete, onClearAll, onClose, onHighlightChange }) => {
     const t = useT()
+    const language = useCompsLanguage()
     const panelRef = useRef<HTMLDivElement>(null)
     const searchInputRef = useRef<HTMLInputElement>(null)
     const itemRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -145,7 +146,7 @@ export const HistoryPanel = memo<HistoryPanelProps>(
                           <span className="mt-1.5 flex items-center gap-3 text-xs text-text2">
                             <span className="inline-flex items-center gap-1">
                               <Clock className="size-3.5" />
-                              { formatRelativeTime(history.timestamp, t) }
+                              { formatRelativeTime(history.timestamp, t, language) }
                             </span>
                             { history.templateId && (
                               <span className="inline-flex min-w-0 items-center gap-1 rounded-md bg-brand/10 px-1.5 py-0.5 text-brand">
@@ -198,7 +199,11 @@ export const HistoryPanel = memo<HistoryPanelProps>(
 
 HistoryPanel.displayName = 'HistoryPanel'
 
-function formatRelativeTime(timestamp: number, t: (key: string, options?: Record<string, unknown>) => string) {
+function formatRelativeTime(
+  timestamp: number,
+  t: (key: string, options?: Record<string, unknown>) => string,
+  locale: string,
+) {
   const diff = Date.now() - timestamp
 
   if (diff < 60_000) return t('chatInput.historyPanel.labels.justNow')
@@ -206,5 +211,9 @@ function formatRelativeTime(timestamp: number, t: (key: string, options?: Record
   if (diff < 86_400_000) return t('chatInput.historyPanel.labels.hoursAgo', { count: Math.floor(diff / 3_600_000) })
   if (diff < 604_800_000) return t('chatInput.historyPanel.labels.daysAgo', { count: Math.floor(diff / 86_400_000) })
 
-  return new Date(timestamp).toLocaleDateString()
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  }).format(new Date(timestamp))
 }
