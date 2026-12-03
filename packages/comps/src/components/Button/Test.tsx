@@ -1,7 +1,7 @@
 'use client'
 
 import { useInsertStyle, useTheme, useToggleThemeWithTransition } from 'hooks'
-import { AlertCircle, ArrowRight, Bell, Check, LayoutGrid, LayoutList, Loader2, Mail, Menu, Moon, Plus, Save, Sun, ThumbsUp, User } from 'lucide-react'
+import { AlertCircle, ArrowRight, Bell, Check, Download, LayoutGrid, LayoutList, Loader2, Mail, Menu, Moon, Plus, Save, Sun, ThumbsUp, User } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Message } from '../Message'
 import { ThemeToggle } from '../ThemeToggle'
@@ -551,6 +551,89 @@ function App() {
                     <Button designStyle="neumorphic" variant={ variant } disabled>禁用</Button>
                   </div>
                 )) }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className="mb-12">
+          <h2 className="mb-4 text-xl font-semibold">文本溢出自动 Tooltip（默认开启）</h2>
+          <p className="mb-4 text-sm text-text3">
+            overflowTooltip 默认 true：仅在文案实际溢出省略时自动悬停展示完整文本；不破坏 flex / grid 布局，显式 tooltip 优先级更高
+          </p>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="rounded-lg p-6 shadow-2xs">
+              <h3 className="mb-4 text-lg font-medium">默认行为与配置</h3>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="w-28 shrink-0 text-xs text-text3">固定宽溢出</span>
+                  <Button variant="default" bordered className="w-[172px]">
+                    Buscar actualizaciones
+                  </Button>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="w-28 shrink-0 text-xs text-text3">带图标溢出</span>
+                  <Button variant="primary" leftIcon={ <Download size={ 16 } /> } className="w-[172px]">
+                    Rechercher des mises à jour
+                  </Button>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="w-28 shrink-0 text-xs text-text3">未溢出不弹</span>
+                  <Button variant="default" bordered className="w-[172px]">
+                    检查更新
+                  </Button>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="w-28 shrink-0 text-xs text-text3">底部方向</span>
+                  <Button
+                    variant="secondary"
+                    overflowTooltip={ { placement: 'bottom' } }
+                    className="w-[172px]"
+                  >
+                    Speaker separation is inaccurate
+                  </Button>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="w-28 shrink-0 text-xs text-text3">显式关闭</span>
+                  <Button variant="default" bordered overflowTooltip={ false } className="w-[172px]">
+                    关闭后即使超长也不再自动弹提示
+                  </Button>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="w-28 shrink-0 text-xs text-text3">禁用态溢出</span>
+                  <Button variant="default" bordered disabled className="w-[172px]">
+                    Las actualizaciones de software solo están disponibles en escritorio
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-lg p-6 shadow-2xs">
+              <h3 className="mb-4 text-lg font-medium">Flex / Grid 容器布局保真</h3>
+              <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <Button variant="default" bordered className="w-full">
+                    Factually incorrect
+                  </Button>
+                  <Button variant="default" bordered className="w-full">
+                    Not relevant to my question
+                  </Button>
+                  <Button variant="primary" className="w-full">
+                    Speaker separation is inaccurate
+                  </Button>
+                  <Button variant="default" bordered tooltip="显式 tooltip 优先展示" className="w-full">
+                    Custom explicit tooltip wins over overflow
+                  </Button>
+                </div>
+                <div className="flex gap-2">
+                  <Button variant="secondary" className="min-w-0 flex-1">
+                    Flex-1 按钮 A：超长多语言文本自动截断并悬停提示
+                  </Button>
+                  <Button variant="primary" className="min-w-0 flex-1">
+                    Flex-1 按钮 B：两列等宽不被包裹层破坏
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

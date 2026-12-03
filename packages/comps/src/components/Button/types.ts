@@ -176,4 +176,13 @@ export type ButtonProps =
      * - 如果传入对象，会被视作 TooltipProps（除 children 外）
      */
     tooltip?: ReactNode | Omit<TooltipProps, 'children'>
+    /**
+     * 文本溢出截断时是否自动弹出 Tooltip 显示完整文案
+     *
+     * - `true`：按钮文案实际发生溢出时自动弹出 Tooltip；若同时显式传入了 `tooltip`，以显式 `tooltip` 为准
+     * - `false`：关闭自动溢出截断检测与提示
+     * - 对象：透传为溢出 Tooltip 的自定义配置（未传 `content` 时默认取完整文案）
+     * @default true
+     */
+    overflowTooltip?: boolean | Omit<TooltipProps, 'children'>
   }

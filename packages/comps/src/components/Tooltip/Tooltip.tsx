@@ -1,7 +1,9 @@
 'use client'
 
+import { useComposedRef } from 'hooks'
 import { motion } from 'motion/react'
-import { memo, useId } from 'react'
+import type { ReactElement, Ref } from 'react'
+import { cloneElement, Fragment, isValidElement, memo, useId } from 'react'
 import { cn } from 'utils'
 import { MOTION_TRANSITIONS } from '../Animate'
 import { FloatingArrow } from '../FloatingArrow'
@@ -31,6 +33,7 @@ export const Tooltip = memo<TooltipProps>((props) => {
     autoHideOnResize = false,
     interactive = false,
     escToClose = true,
+    asChild = false,
     ...rest
   } = props
 
@@ -54,6 +57,18 @@ export const Tooltip = memo<TooltipProps>((props) => {
     autoHideOnResize,
     escToClose,
     zIndex,
+  })
+
+  const canAsChild = asChild && isValidElement<TriggerChildProps>(children) && children.type !== Fragment
+  const childRef = canAsChild
+    ? (children as ReactElement<TriggerChildProps>).props.ref
+    : undefined
+
+  const { setRef: setComposedTriggerRef } = useComposedRef<HTMLElement>({
+    ref: childRef,
+    onMounted: (node) => {
+      if (canAsChild) triggerRef.current = node
+    },
   })
 
   /** 格式化内容 */
@@ -102,11 +117,32 @@ export const Tooltip = memo<TooltipProps>((props) => {
   /** 描述关系优先挂到真正获得焦点的子元素上，与其已有的 aria-describedby 合并；无法注入时回退到包裹层 */
   const { children: triggerChildren, injected } = injectTriggerAria(children, { 'aria-describedby': describedBy })
 
+  if (canAsChild && isValidElement<TriggerChildProps>(triggerChildren)) {
+    const own = triggerChildren.props
+    const mergedTrigger = cloneElement(triggerChildren, {
+      ref: setComposedTriggerRef,
+      onMouseEnter: composeEventHandlers(own.onMouseEnter, triggerProps.onMouseEnter),
+      onMouseLeave: composeEventHandlers(own.onMouseLeave, triggerProps.onMouseLeave),
+      onFocus: composeEventHandlers(own.onFocus, triggerProps.onFocus),
+      onBlur: composeEventHandlers(own.onBlur, triggerProps.onBlur),
+      onClick: composeEventHandlers(own.onClick, triggerProps.onClick),
+    })
+
+    return (
+      <>
+        { mergedTrigger }
+        <SafePortal>
+          { tooltipContent }
+        </SafePortal>
+      </>
+    )
+  }
+
   return (
     <>
       { /* 触发元素 */ }
       <div
-        ref={ triggerRef }
+        ref={ triggerRef as Ref<HTMLDivElement> }
         className={ cn('inline-block', className) }
         aria-describedby={ injected
           ? undefined
@@ -127,4 +163,21 @@ export const Tooltip = memo<TooltipProps>((props) => {
 
 Tooltip.displayName = 'Tooltip'
 
-/** 类型定义 */
+function composeEventHandlers<E>(
+  first?: (event: E) => void,
+  second?: (event: E) => void,
+) {
+  return (event: E) => {
+    first?.(event)
+    second?.(event)
+  }
+}
+
+type TriggerChildProps = {
+  ref?: Ref<HTMLElement>
+  onMouseEnter?: (event: React.MouseEvent<HTMLElement>) => void
+  onMouseLeave?: (event: React.MouseEvent<HTMLElement>) => void
+  onFocus?: (event: React.FocusEvent<HTMLElement>) => void
+  onBlur?: (event: React.FocusEvent<HTMLElement>) => void
+  onClick?: (event: React.MouseEvent<HTMLElement>) => void
+}

@@ -47,7 +47,7 @@ export function useMutationObserver<E extends HTMLElement>(
   useEffect(
     () => {
       const element = el.current
-      if (!element) return
+      if (!element || typeof MutationObserver === 'undefined') return
 
       let ob: MutationObserver | null = null
       const { immediate = true, ...obOptions } = stableOptions
@@ -103,7 +103,7 @@ function useOb<
 
   useEffect(() => {
     const elements = els.map((el) => el.current).filter(Boolean) as E[]
-    if (elements.length === 0) return
+    if (!ObserverClass || elements.length === 0) return
 
     // @ts-expect-error - The constructor signature is generic and works.
     ob.current = new ObserverClass(

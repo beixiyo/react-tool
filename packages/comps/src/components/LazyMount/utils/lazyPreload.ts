@@ -1,11 +1,12 @@
 'use client'
 
+import { isObj } from '@jl-org/tool'
 import type { ComponentPropsWithoutRef, ComponentType } from 'react'
 import { createElement, lazy, memo, useRef } from 'react'
 import type { LazyComponentLoader, PreloadableComponent } from '../types'
 
 function unwrapComponent<T extends ComponentType<any>>(mod: T | { default: T }): T {
-  return typeof mod === 'object' && mod !== null && 'default' in mod
+  return isObj(mod) && 'default' in mod
     ? mod.default
     : mod
 }

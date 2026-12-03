@@ -29,7 +29,7 @@ export function useTooltip(options: UseTooltipOptions) {
 
   const [theme] = useTheme()
 
-  const triggerRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLElement>(null)
   const tooltipRef = useRef<HTMLDivElement>(null)
   const resizeInitializedRef = useRef(false)
 
@@ -108,7 +108,9 @@ export function useTooltip(options: UseTooltipOptions) {
 
   /** 使用 ResizeObserver 监听触发元素的变化，自动隐藏 Tooltip */
   useResizeObserver(
-    [triggerRef],
+    autoHideOnResize
+      ? [triggerRef]
+      : [],
     () => {
       /** 跳过初始化时的触发，避免首次显示时立即隐藏 */
       if (!resizeInitializedRef.current) {

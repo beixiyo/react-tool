@@ -98,4 +98,12 @@ export type TooltipProps = {
    * @default true
    */
   escToClose?: boolean
+  /**
+   * 为 true 时直接把触发事件、ref 与 aria-describedby 合并注入到唯一子元素，不再额外包一层 `<div>`
+   *
+   * 适合 Button 等已确定透传 ref 与事件的单一触发器，避免外层 `inline-block` 破坏 flex / grid / w-full 布局；
+   * 禁用态原生 `<button disabled>` 不派发 mouseenter，禁用触发器仍需保持默认的包裹模式
+   * @default false
+   */
+  asChild?: boolean
 } & Omit<React.ComponentPropsWithoutRef<'div'>, 'content'>

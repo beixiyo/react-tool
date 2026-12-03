@@ -1,29 +1,14 @@
+import { isNum, isStr } from '@jl-org/tool'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useLatestCallback } from '../memo'
+import { useMutationObserver, useResizeObserver } from '../ob'
 
-export interface UseTextOverflowOptions {
-  /**
-   * 内容元素的 ref（如果不提供，hook 会内部创建）
-   */
-  contentRef?: React.RefObject<HTMLElement | null>
-  /**
-   * 是否检测垂直溢出（多行文本）
-   * @default false
-   */
-  checkVertical?: boolean
-  /**
-   * 是否显示全部文本（如果为 true，则不检测溢出）
-   * @default false
-   */
-  showAllText?: boolean
-  /**
-   * children 内容（用于作为 tooltip 的 fallback）
-   */
-  children?: React.ReactNode
-  /**
-   * 依赖项数组，当依赖变化时重新检测
-   */
-  deps?: React.DependencyList
-}
+const MUTATION_OPTIONS = {
+  childList: true,
+  subtree: true,
+  characterData: true,
+  immediate: false,
+} as const
 
 /**
  * 检测文本是否溢出并提取文本内容
@@ -35,6 +20,7 @@ export function useTextOverflow(options: UseTextOverflowOptions = {}) {
   const {
     contentRef: externalRef,
     checkVertical = false,
+    checkDescendants = false,
     showAllText = false,
     children,
     deps = [],
@@ -49,6 +35,7 @@ export function useTextOverflow(options: UseTextOverflowOptions = {}) {
    * 外部传入的 ref 无法拦截，维持原行为
    */
   const elementRef = useRef<HTMLElement | null>(null)
+  const emptyRef = useRef<HTMLElement | null>(null)
   const [element, setElement] = useState<HTMLElement | null>(null)
 
   const internalRef = useMemo(() => ({
@@ -72,8 +59,7 @@ export function useTextOverflow(options: UseTextOverflowOptions = {}) {
   const childrenRef = useRef(children)
   childrenRef.current = children
 
-  useEffect(() => {
-    /** 外部 ref 感知不到重挂，只能在 effect 执行时读取一次 */
+  const checkOverflow = useLatestCallback(() => {
     const target = externalRef
       ? externalRef.current
       : element
@@ -89,65 +75,61 @@ export function useTextOverflow(options: UseTextOverflowOptions = {}) {
       return
     }
 
-    const checkOverflow = () => {
-      if (!target) return
+    const overflowTarget = findOverflowTarget(target, checkVertical, checkDescendants)
+    const newIsOverflow = Boolean(overflowTarget)
 
-      const { scrollWidth, clientWidth, scrollHeight, clientHeight } = target
+    let newTextContent = ''
+    let newTooltipContent: React.ReactNode = null
 
-      const newIsOverflow = checkVertical
-        ? scrollHeight > clientHeight || scrollWidth > clientWidth
-        : scrollWidth > clientWidth
+    if (overflowTarget) {
+      newTextContent = (overflowTarget.textContent || '').trim()
 
-      let newTextContent = ''
-      let newTooltipContent: React.ReactNode = null
-
-      if (newIsOverflow) {
-        newTextContent = (target.textContent || '').trim()
-
-        if (newTextContent) {
-          newTooltipContent = newTextContent
-        }
-        else {
-          const c = childrenRef.current
-          newTooltipContent = typeof c === 'string' || typeof c === 'number'
-            ? String(c)
-            : null
-        }
+      if (newTextContent) {
+        newTooltipContent = newTextContent
       }
-
-      const prev = prevRef.current
-      if (
-        prev.isOverflowing === newIsOverflow
-        && prev.textContent === newTextContent
-        && prev.tooltipContent === newTooltipContent
-      ) {
-        return
+      else {
+        const c = childrenRef.current
+        newTooltipContent = isStr(c) || isNum(c)
+          ? String(c)
+          : null
       }
-
-      prevRef.current = { isOverflowing: newIsOverflow, textContent: newTextContent, tooltipContent: newTooltipContent }
-
-      if (prev.isOverflowing !== newIsOverflow) setIsOverflowing(newIsOverflow)
-      if (prev.textContent !== newTextContent) setTextContent(newTextContent)
-      if (prev.tooltipContent !== newTooltipContent) setTooltipContent(newTooltipContent)
     }
 
+    const prev = prevRef.current
+    if (
+      prev.isOverflowing === newIsOverflow
+      && prev.textContent === newTextContent
+      && prev.tooltipContent === newTooltipContent
+    ) {
+      return
+    }
+
+    prevRef.current = {
+      isOverflowing: newIsOverflow,
+      textContent: newTextContent,
+      tooltipContent: newTooltipContent,
+    }
+
+    if (prev.isOverflowing !== newIsOverflow) setIsOverflowing(newIsOverflow)
+    if (prev.textContent !== newTextContent) setTextContent(newTextContent)
+    if (prev.tooltipContent !== newTooltipContent) setTooltipContent(newTooltipContent)
+  })
+
+  useEffect(() => {
     checkOverflow()
+  }, [externalRef, element, checkVertical, checkDescendants, showAllText, ...deps])
 
-    const observer = new ResizeObserver(checkOverflow)
-    observer.observe(target)
+  const observedRef = showAllText
+    ? emptyRef
+    : (externalRef || elementRef)
 
-    const mutationObserver = new MutationObserver(checkOverflow)
-    mutationObserver.observe(target, {
-      childList: true,
-      subtree: true,
-      characterData: true,
-    })
-
-    return () => {
-      observer.disconnect()
-      mutationObserver.disconnect()
-    }
-  }, [externalRef, element, checkVertical, showAllText, ...deps])
+  useResizeObserver(
+    showAllText
+      ? []
+      : [observedRef],
+    checkOverflow,
+  )
+  useMutationObserver(observedRef, checkOverflow, MUTATION_OPTIONS)
 
   return {
     contentRef: returnRef as React.RefObject<HTMLElement | null>,
@@ -155,4 +137,73 @@ export function useTextOverflow(options: UseTextOverflowOptions = {}) {
     textContent,
     tooltipContent: tooltipContent || textContent || null,
   }
+}
+
+/**
+ * 查找发生溢出的目标元素：优先判断根元素本身，开启 checkDescendants 时再检查内部截断后代
+ */
+function findOverflowTarget(
+  target: HTMLElement,
+  checkVertical: boolean,
+  checkDescendants: boolean,
+): HTMLElement | null {
+  if (isElementOverflowing(target, checkVertical)) {
+    return target
+  }
+
+  if (!checkDescendants) return null
+
+  for (const el of Array.from(target.querySelectorAll<HTMLElement>('*'))) {
+    if (el.clientWidth <= 0 || !isElementOverflowing(el, checkVertical)) continue
+    if (!(el.textContent || '').trim()) continue
+
+    const style = globalThis.getComputedStyle?.(el) ?? null
+    if (
+      !style
+      || style.overflowX === 'hidden'
+      || style.overflowX === 'clip'
+      || style.textOverflow === 'ellipsis'
+      || (checkVertical && (style.overflowY === 'hidden' || style.overflowY === 'clip'))
+    ) {
+      return el
+    }
+  }
+
+  return null
+}
+
+function isElementOverflowing(el: HTMLElement, checkVertical: boolean) {
+  return checkVertical
+    ? el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth
+    : el.scrollWidth > el.clientWidth
+}
+
+export interface UseTextOverflowOptions {
+  /**
+   * 内容元素的 ref（如果不提供，hook 会内部创建）
+   */
+  contentRef?: React.RefObject<HTMLElement | null>
+  /**
+   * 是否检测垂直溢出（多行文本）
+   * @default false
+   */
+  checkVertical?: boolean
+  /**
+   * 当目标元素自身未溢出时，是否继续检测内部带截断样式的后代元素是否溢出
+   * @default false
+   */
+  checkDescendants?: boolean
+  /**
+   * 是否显示全部文本（如果为 true，则不检测溢出）
+   * @default false
+   */
+  showAllText?: boolean
+  /**
+   * children 内容（用于作为 tooltip 的 fallback）
+   */
+  children?: React.ReactNode
+  /**
+   * 依赖项数组，当依赖变化时重新检测
+   */
+  deps?: React.DependencyList
 }

@@ -1,6 +1,7 @@
 'use client'
 
-import { useComposedRef } from 'hooks'
+import { isNum, isObj, isStr } from '@jl-org/tool'
+import { useComposedRef, useTextOverflow } from 'hooks'
 import { Children, isValidElement, memo } from 'react'
 import { cn } from 'utils'
 import { DATA_ATTR } from '../../constants/dataAttributes'
@@ -19,7 +20,7 @@ import type { ButtonProps } from './types'
 function isTooltipProps(
   tooltip: NonNullable<ButtonProps['tooltip']>,
 ): tooltip is Omit<TooltipProps, 'children'> {
-  return typeof tooltip === 'object' && tooltip !== null && !isValidElement(tooltip)
+  return isObj(tooltip) && !isValidElement(tooltip)
 }
 
 /**
@@ -36,6 +37,7 @@ const defaultProps: ButtonProps = {
   size: 'md',
   rounded: 'xl',
   block: false,
+  overflowTooltip: true,
 }
 
 const InnerButton = ({ ref, ...props }: ButtonProps) => {
@@ -64,6 +66,7 @@ const InnerButton = ({ ref, ...props }: ButtonProps) => {
     bordered: _bordered,
     as: Component = 'button',
     tooltip,
+    overflowTooltip,
     name,
     glow,
     glowProps,
@@ -75,6 +78,21 @@ const InnerButton = ({ ref, ...props }: ButtonProps) => {
   const isInButtonGroup = !!buttonGroupContext
   const isGroupActive = isInButtonGroup && name && buttonGroupContext.active === name
   const noChild = Children.toArray(children).length <= 0 || iconOnly
+  const isInteractiveDisabled = Boolean(disabled || loading)
+
+  /** 显式 tooltip 优先；纯图标 / ButtonGroup / asChild / 显式关闭时不启用溢出提示 */
+  const overflowEnabled = !tooltip
+    && overflowTooltip !== false
+    && !noChild
+    && !asChild
+    && !isInButtonGroup
+
+  const activeTextContent = loading && !iconOnly && loadingText
+    ? loadingText
+    : children
+  const isPlainText = isStr(activeTextContent) || isNum(activeTextContent)
+  const allowsWrap = isStr(className) && /\bwhitespace-(?:normal|pre|pre-wrap|break-spaces)\b/.test(className)
+  const shouldTruncatePlainText = overflowEnabled && isPlainText && !allowsWrap
 
   /** 获取设计风格对应的样式 */
   const getStylesByDesign = () => {
@@ -89,7 +107,7 @@ const InnerButton = ({ ref, ...props }: ButtonProps) => {
 
   /** 获取尺寸相关的样式 */
   const getNumericSizeStyles = () => {
-    if (typeof size === 'number') {
+    if (isNum(size)) {
       return {
         className: undefined,
         style: {
@@ -111,7 +129,7 @@ const InnerButton = ({ ref, ...props }: ButtonProps) => {
 
   /** 图标按钮的尺寸样式 */
   const iconButtonSize = noChild
-    ? (typeof size === 'number'
+    ? (isNum(size)
       ? undefined
       : getIconButtonStyles(size!))
     : ''
@@ -157,86 +175,7 @@ const InnerButton = ({ ref, ...props }: ButtonProps) => {
     onClick?.(e)
   }
 
-  /** 获取按钮内容 */
-  const getButtonContent = () => {
-    /** 基础颜色判断：primary 以外的语义色通常文字是白色的 */
-    const isSemanticVariant = ['success', 'warning', 'danger', 'info'].includes(variant!)
-    const color = (variant === 'primary' || isSemanticVariant)
-      ? 'white'
-      : undefined
-
-    if (loading) {
-      /** 计算 LoadingIcon 的 size */
-      const loadingIconSize = typeof size === 'number'
-        ? size * LOADING_ICON_RATIO
-        : size === 'lg'
-        ? 'md'
-        : 'sm'
-
-      return (
-        <div className="flex items-center justify-center gap-2">
-          <LoadingIcon
-            size={ loadingIconSize }
-            gradient={ {
-              to: variant === 'primary'
-                ? 'currentColor'
-                : color,
-            } }
-          />
-          { !iconOnly && loadingText
-            ? loadingText
-            : children }
-        </div>
-      )
-    }
-
-    if (noChild && (leftIcon || rightIcon)) {
-      return leftIcon || rightIcon
-    }
-
-    return (
-      <>
-        { leftIcon && (
-          <span className={ cn('mr-2', noChild && 'mr-0', iconClassName) }>
-            { leftIcon }
-          </span>
-        ) }
-        { children }
-        { rightIcon && (
-          <span className={ cn('ml-2', noChild && 'ml-0', iconClassName) }>
-            { rightIcon }
-          </span>
-        ) }
-      </>
-    )
-  }
-
-  const finalProps = {
-    ref: undefined as any,
-    className: buttonStyles,
-    style: {
-      ...sizeStyles.style,
-      transition: isInButtonGroup
-        ? 'none'
-        : 'all 0.3s',
-      ...rest.style,
-    },
-    disabled: disabled || loading,
-    onClick: handleClick,
-    /** 在 ButtonGroup 中添加 data 属性以便定位 */
-    ...(isInButtonGroup && name
-      ? { [DATA_ATTR.button.name]: name }
-      : {}),
-    ...rest,
-    ...(isInButtonGroup && name
-      ? {
-        'aria-pressed': Boolean(isGroupActive),
-        [DATA_ATTR.selected]: Boolean(isGroupActive),
-      }
-      : {}),
-  }
-
-  const { setRef } = useComposedRef({
+  const { setRef, elementRef } = useComposedRef({
     ref,
     onMounted: (node: HTMLButtonElement | null) => {
       if (isInButtonGroup && name) {
@@ -249,7 +188,117 @@ const InnerButton = ({ ref, ...props }: ButtonProps) => {
       }
     },
   })
-  finalProps.ref = setRef
+
+  const {
+    contentRef: textRef,
+    isOverflowing,
+    textContent: overflowTextContent,
+    tooltipContent: overflowTooltipContent,
+  } = useTextOverflow({
+    contentRef: shouldTruncatePlainText
+      ? undefined
+      : elementRef,
+    children: activeTextContent,
+    showAllText: !overflowEnabled,
+    checkDescendants: !shouldTruncatePlainText,
+    deps: [activeTextContent, shouldTruncatePlainText],
+  })
+  const overflowText = isStr(overflowTooltipContent)
+    ? overflowTooltipContent
+    : overflowTextContent
+
+  /** 获取按钮内容 */
+  const renderLabel = (content: React.ReactNode) => {
+    if (!shouldTruncatePlainText) return content
+    return (
+      <span ref={ textRef } className="min-w-0 truncate">
+        { content }
+      </span>
+    )
+  }
+
+  const getButtonContent = () => {
+    /** 基础颜色判断：primary 以外的语义色通常文字是白色的 */
+    const isSemanticVariant = ['success', 'warning', 'danger', 'info'].includes(variant!)
+    const color = (variant === 'primary' || isSemanticVariant)
+      ? 'white'
+      : undefined
+
+    if (loading) {
+      /** 计算 LoadingIcon 的 size */
+      const loadingIconSize = isNum(size)
+        ? size * LOADING_ICON_RATIO
+        : size === 'lg'
+        ? 'md'
+        : 'sm'
+
+      return (
+        <div className="flex min-w-0 items-center justify-center gap-2">
+          <LoadingIcon
+            size={ loadingIconSize }
+            gradient={ {
+              to: variant === 'primary'
+                ? 'currentColor'
+                : color,
+            } }
+          />
+          { renderLabel(
+            !iconOnly && loadingText
+              ? loadingText
+              : children,
+          ) }
+        </div>
+      )
+    }
+
+    if (noChild && (leftIcon || rightIcon)) {
+      return leftIcon || rightIcon
+    }
+
+    return (
+      <>
+        { leftIcon && (
+          <span className={ cn('mr-2 shrink-0', noChild && 'mr-0', iconClassName) }>
+            { leftIcon }
+          </span>
+        ) }
+        { renderLabel(children) }
+        { rightIcon && (
+          <span className={ cn('ml-2 shrink-0', noChild && 'ml-0', iconClassName) }>
+            { rightIcon }
+          </span>
+        ) }
+      </>
+    )
+  }
+
+  const finalProps = {
+    ref: setRef as any,
+    className: buttonStyles,
+    style: {
+      ...sizeStyles.style,
+      transition: isInButtonGroup
+        ? 'none'
+        : 'all 0.3s',
+      ...rest.style,
+    },
+    disabled: isInteractiveDisabled,
+    onClick: handleClick,
+    /** 在 ButtonGroup 中添加 data 属性以便定位 */
+    ...(isInButtonGroup && name
+      ? { [DATA_ATTR.button.name]: name }
+      : {}),
+    ...rest,
+    ...(isInteractiveDisabled && overflowEnabled && isOverflowing && overflowText && rest.title === undefined
+      ? { title: overflowText }
+      : {}),
+    ...(isInButtonGroup && name
+      ? {
+        'aria-pressed': Boolean(isGroupActive),
+        [DATA_ATTR.selected]: Boolean(isGroupActive),
+      }
+      : {}),
+  }
 
   /** 触发元素，根据 asChild 决定是 Slot 还是普通按钮 */
   const triggerElement = asChild
@@ -268,7 +317,13 @@ const InnerButton = ({ ref, ...props }: ButtonProps) => {
       </Component>
     )
 
-  /** 如果传入 tooltip，则使用 Tooltip 包裹触发元素（Tooltip 直接挂在按钮上，避免 ref 问题） */
+  /**
+   * Tooltip 装配：
+   * - 显式传入 `tooltip`：沿用原包裹模式（兼容禁用态与既有布局）
+   * - 自动溢出提示：始终使用 `asChild` 保持 DOM 树结构恒定，避免 `disabled` / `loading` / 溢出态切换时
+   *   卸载重建 `<button>` 丢失焦点或 DOM 引用，同时零额外 `<div>` 不破坏 flex / grid / w-full 布局；
+   *   原生 `<button disabled>` 不派发 mouseenter，禁用态溢出已通过 `title` 兜底展示完整文案
+   */
   let result = triggerElement
   if (tooltip) {
     const tooltipProps: Omit<TooltipProps, 'children'> = isTooltipProps(tooltip)
@@ -277,6 +332,26 @@ const InnerButton = ({ ref, ...props }: ButtonProps) => {
 
     result = (
       <Tooltip { ...tooltipProps }>
+        { triggerElement }
+      </Tooltip>
+    )
+  }
+  else if (overflowEnabled) {
+    const customOverflowProps = isObj(overflowTooltip)
+      ? overflowTooltip
+      : undefined
+    const overflowTooltipProps: Omit<TooltipProps, 'children'> = {
+      content: overflowText,
+      ...customOverflowProps,
+    }
+    const showOverflowTooltip = isOverflowing && Boolean(overflowTooltipProps.content)
+
+    result = (
+      <Tooltip
+        asChild
+        { ...overflowTooltipProps }
+        disabled={ !showOverflowTooltip || isInteractiveDisabled || Boolean(customOverflowProps?.disabled) }
+      >
         { triggerElement }
       </Tooltip>
     )

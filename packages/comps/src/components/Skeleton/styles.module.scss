@@ -1,3 +1,5 @@
+@layer theme, base, components, utilities;
+
 @keyframes skeleton {
   from {
     transform: translateX(-100%);
@@ -37,11 +39,7 @@
     flex-direction: column;
     gap: 0.5em;
   }
-}
 
-/* 自适应默认值与 Tailwind utilities 同层且 :where() 零特异性：
-   className 的 h-* / w-* / rounded-* 工具类稳定胜出，不受样式表加载顺序影响 */
-@layer utilities {
   :where(.skeleton) {
     height: 1em;
     width: 100%;
