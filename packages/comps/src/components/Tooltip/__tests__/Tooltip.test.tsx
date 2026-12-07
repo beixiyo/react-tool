@@ -172,4 +172,74 @@ describe('提示框', () => {
     /** 受控：关闭由调用方决定 */
     expect(screen.getByRole('tooltip')).toBeTruthy()
   })
+
+  it('hover 模式默认 closeOnClick=true：按下或点击触发器立即关闭气泡', () => {
+    render(
+      <Tooltip content="录音入口">
+        <button type="button">Aufneh...</button>
+      </Tooltip>,
+    )
+    const triggerWrapper = screen.getByRole('button', { name: 'Aufneh...' }).parentElement!
+
+    fireEvent.mouseEnter(triggerWrapper)
+    expect(screen.getByRole('tooltip').textContent).toContain('录音入口')
+
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Aufneh...' }))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+
+    /** 重新移入仍能正常打开，键盘点击激活同样立即关闭 */
+    fireEvent.mouseEnter(triggerWrapper)
+    expect(screen.getByRole('tooltip')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Aufneh...' }))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  it('hover 模式传入 closeOnClick=false 时点击触发器保留气泡，点击外部或窗口失焦仍关闭', () => {
+    render(
+      <div>
+        <Tooltip content="已复制" closeOnClick={ false }>
+          <button type="button">复制</button>
+        </Tooltip>
+        <button type="button">外部区域</button>
+      </div>,
+    )
+    const copyBtn = screen.getByRole('button', { name: '复制' })
+    const triggerWrapper = copyBtn.parentElement!
+
+    fireEvent.mouseEnter(triggerWrapper)
+    expect(screen.getByRole('tooltip').textContent).toContain('已复制')
+
+    fireEvent.pointerDown(copyBtn)
+    fireEvent.click(copyBtn)
+    expect(screen.getByRole('tooltip').textContent).toContain('已复制')
+
+    /** 在外部按下（如全屏遮罩覆盖后在别处操作）会兜底关闭 */
+    fireEvent.pointerDown(screen.getByRole('button', { name: '外部区域' }))
+    expect(screen.queryByRole('tooltip')).toBeNull()
+
+    /** 窗口失焦时同样收起 */
+    fireEvent.mouseEnter(triggerWrapper)
+    expect(screen.getByRole('tooltip')).toBeTruthy()
+    act(() => {
+      window.dispatchEvent(new Event('blur'))
+    })
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
+
+  it('asChild 模式下按下触发器关闭气泡且保留子元素原有 onPointerDown', () => {
+    const onChildPointerDown = vi.fn()
+    render(
+      <Tooltip asChild content="完整文案">
+        <button type="button" onPointerDown={ onChildPointerDown }>截断...</button>
+      </Tooltip>,
+    )
+    const button = screen.getByRole('button', { name: '截断...' })
+
+    fireEvent.mouseEnter(button)
+    expect(screen.getByRole('tooltip')).toBeTruthy()
+
+    fireEvent.pointerDown(button)
+    expect(onChildPointerDown).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('tooltip')).toBeNull()
+  })
 })

@@ -32,6 +32,7 @@ export const Tooltip = memo<TooltipProps>((props) => {
     delay = 0,
     autoHideOnResize = false,
     interactive = false,
+    closeOnClick = true,
     escToClose = true,
     asChild = false,
     ...rest
@@ -55,6 +56,8 @@ export const Tooltip = memo<TooltipProps>((props) => {
     arrow,
     delay,
     autoHideOnResize,
+    interactive,
+    closeOnClick,
     escToClose,
     zIndex,
   })
@@ -125,6 +128,7 @@ export const Tooltip = memo<TooltipProps>((props) => {
       onMouseLeave: composeEventHandlers(own.onMouseLeave, triggerProps.onMouseLeave),
       onFocus: composeEventHandlers(own.onFocus, triggerProps.onFocus),
       onBlur: composeEventHandlers(own.onBlur, triggerProps.onBlur),
+      onPointerDown: composeEventHandlers(own.onPointerDown, triggerProps.onPointerDown),
       onClick: composeEventHandlers(own.onClick, triggerProps.onClick),
     })
 
@@ -179,5 +183,6 @@ type TriggerChildProps = {
   onMouseLeave?: (event: React.MouseEvent<HTMLElement>) => void
   onFocus?: (event: React.FocusEvent<HTMLElement>) => void
   onBlur?: (event: React.FocusEvent<HTMLElement>) => void
+  onPointerDown?: (event: React.PointerEvent<HTMLElement>) => void
   onClick?: (event: React.MouseEvent<HTMLElement>) => void
 }

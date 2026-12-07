@@ -3,7 +3,7 @@
  */
 import { useControllableState, useKeyboardLayer, useLatestCallback, useResizeObserver, useTheme } from 'hooks'
 import type { FocusEvent as ReactFocusEvent } from 'react'
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Z } from '../../../constants/z-index'
 import { useFloatingTrigger } from '../../../hooks/useFloatingTrigger'
 import type { FloatingArrowConfig } from '../../FloatingArrow'
@@ -23,6 +23,8 @@ export function useTooltip(options: UseTooltipOptions) {
     arrow,
     delay = 0,
     autoHideOnResize = false,
+    interactive = false,
+    closeOnClick = true,
     escToClose = true,
     zIndex,
   } = options
@@ -68,11 +70,23 @@ export function useTooltip(options: UseTooltipOptions) {
     close()
   })
 
+  /** hover 模式下按下或点击触发器即关闭（含取消尚未触发的 delay 定时器），防止压在随后弹出的遮罩/弹窗上 */
+  const handlePointerDown = useLatestCallback(() => {
+    if (trigger === 'hover' && closeOnClick) close()
+  })
+
+  const handleClick = useLatestCallback(() => {
+    if (trigger === 'hover' && closeOnClick) close()
+    baseTriggerProps.onClick()
+  })
+
   const triggerProps = useMemo(() => ({
     ...baseTriggerProps,
     onFocus: handleFocus,
     onBlur: handleBlur,
-  }), [baseTriggerProps, handleFocus, handleBlur])
+    onPointerDown: handlePointerDown,
+    onClick: handleClick,
+  }), [baseTriggerProps, handleBlur, handleClick, handleFocus, handlePointerDown])
 
   const {
     style,
@@ -105,6 +119,36 @@ export function useTooltip(options: UseTooltipOptions) {
     allowRepeat: false,
     onKeyDown: close,
   })
+
+  /**
+   * hover 打开态的兜底清理：
+   * 1. 文档级捕获 pointerdown：即使子元素阻止冒泡，或触发器已被新挂载的全屏遮罩盖住丢失 mouseleave，
+   *    在外部按下（以及 closeOnClick=true 时在触发器内按下）也能及时收起，不留僵尸气泡
+   * 2. window blur：切窗或拉起原生系统弹窗时收起
+   */
+  useEffect(() => {
+    if (trigger !== 'hover' || !isOpen) return
+
+    const handleDocumentPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null
+      const insideTooltip = interactive && Boolean(target && tooltipRef.current?.contains(target))
+      if (insideTooltip) return
+
+      const insideTrigger = Boolean(target && triggerRef.current?.contains(target))
+      if (insideTrigger && !closeOnClick) return
+
+      close()
+    }
+
+    const handleWindowBlur = () => close()
+
+    document.addEventListener('pointerdown', handleDocumentPointerDown, true)
+    window.addEventListener('blur', handleWindowBlur)
+    return () => {
+      document.removeEventListener('pointerdown', handleDocumentPointerDown, true)
+      window.removeEventListener('blur', handleWindowBlur)
+    }
+  }, [close, closeOnClick, interactive, isOpen, trigger])
 
   /** 使用 ResizeObserver 监听触发元素的变化，自动隐藏 Tooltip */
   useResizeObserver(
@@ -153,6 +197,8 @@ export type UseTooltipOptions = {
   arrow?: FloatingArrowConfig
   delay?: number
   autoHideOnResize?: boolean
+  interactive?: boolean
+  closeOnClick?: boolean
   escToClose?: boolean
   zIndex?: number
 }

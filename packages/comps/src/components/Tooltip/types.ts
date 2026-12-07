@@ -90,6 +90,14 @@ export type TooltipProps = {
    */
   interactive?: boolean
   /**
+   * `trigger="hover"` 模式下，按下或点击触发器时是否立即关闭浮层
+   *
+   * 默认开启：点击按钮拉起弹窗、全屏浮层或切换视图时立刻收起提示，避免压在新浮层之上
+   * 或因触发器被遮挡丢失 `mouseleave` 而滞留；需要在点击后继续展示提示时可设为 `false`
+   * @default true
+   */
+  closeOnClick?: boolean
+  /**
    * 按 Esc 是否关掉浮层
    *
    * 进的是与 Modal / Popover 同一个键盘层栈，优先级取 `z-tooltip`：Tooltip 在视觉上压过一切，
