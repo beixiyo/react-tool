@@ -117,6 +117,16 @@ export function useTextOverflow(options: UseTextOverflowOptions = {}) {
 
   useEffect(() => {
     checkOverflow()
+
+    /** 字体异步加载完成可能改变文本实际渲染宽度而不触发容器 ResizeObserver */
+    if (showAllText || typeof document === 'undefined' || !document.fonts?.ready) return
+    let cancelled = false
+    void document.fonts.ready.then(() => {
+      if (!cancelled) checkOverflow()
+    })
+    return () => {
+      cancelled = true
+    }
   }, [externalRef, element, checkVertical, checkDescendants, showAllText, ...deps])
 
   const observedRef = showAllText
@@ -173,9 +183,43 @@ function findOverflowTarget(
 }
 
 function isElementOverflowing(el: HTMLElement, checkVertical: boolean) {
-  return checkVertical
-    ? el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth
-    : el.scrollWidth > el.clientWidth
+  if (el.scrollWidth > el.clientWidth) return true
+  if (checkVertical && el.scrollHeight > el.clientHeight) return true
+
+  return isSubpixelHorizontalOverflow(el)
+}
+
+/**
+ * 亚像素水平溢出兜底
+ *
+ * DOM 的 `scrollWidth` / `clientWidth` 会四舍五入为整数，单行文本仅超出不足 0.5px
+ * （如 56.11px vs 56px）时，Chromium CSS `truncate` 已渲染省略号，但整数比较返回 false。
+ * 仅对单行不换行元素用 Range 精确测量文本宽度与内容盒宽度
+ */
+function isSubpixelHorizontalOverflow(el: HTMLElement): boolean {
+  if (el.clientWidth <= 0 || typeof document === 'undefined' || typeof document.createRange !== 'function') {
+    return false
+  }
+
+  const style = globalThis.getComputedStyle?.(el)
+  if (!style || style.whiteSpace !== 'nowrap') return false
+
+  const elRect = el.getBoundingClientRect()
+  if (elRect.width <= 0) return false
+
+  const padBorderX =
+    (Number.parseFloat(style.paddingLeft) || 0)
+    + (Number.parseFloat(style.paddingRight) || 0)
+    + (Number.parseFloat(style.borderLeftWidth) || 0)
+    + (Number.parseFloat(style.borderRightWidth) || 0)
+  const contentWidth = elRect.width - padBorderX
+  if (contentWidth <= 0) return false
+
+  const range = document.createRange()
+  range.selectNodeContents(el)
+  const rangeWidth = range.getBoundingClientRect().width
+
+  return rangeWidth > contentWidth + 0.01
 }
 
 export interface UseTextOverflowOptions {

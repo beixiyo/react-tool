@@ -54,7 +54,98 @@ describe('useTextOverflow', () => {
     rerender(<Probe shown={ true } overflowing={ true } />)
     await waitFor(() => expect(screen.getByTestId('flag').textContent).toBe('true'))
   })
+
+  it('单行文本亚像素溢出（scrollWidth === clientWidth 但 Range 宽度超出内容盒）时仍判定为溢出', () => {
+    const origCreateRange = document.createRange
+    const fakeRect = (width: number) => ({
+      width,
+      height: 16,
+      top: 0,
+      left: 0,
+      right: width,
+      bottom: 16,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    })
+
+    document.createRange = (() => ({
+      selectNodeContents: () => {},
+      getBoundingClientRect: () => fakeRect(56.11),
+    })) as unknown as typeof document.createRange
+
+    try {
+      render(<SubpixelProbe containerWidth={ 56 } />)
+      expect(screen.getByTestId('subpixel-flag').textContent).toBe('true')
+    }
+    finally {
+      document.createRange = origCreateRange
+    }
+  })
+
+  it('单行文本未超出内容盒宽度时不误报亚像素溢出', () => {
+    const origCreateRange = document.createRange
+    const fakeRect = (width: number) => ({
+      width,
+      height: 16,
+      top: 0,
+      left: 0,
+      right: width,
+      bottom: 16,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    })
+
+    document.createRange = (() => ({
+      selectNodeContents: () => {},
+      getBoundingClientRect: () => fakeRect(42.5),
+    })) as unknown as typeof document.createRange
+
+    try {
+      render(<SubpixelProbe containerWidth={ 56 } />)
+      expect(screen.getByTestId('subpixel-flag').textContent).toBe('false')
+    }
+    finally {
+      document.createRange = origCreateRange
+    }
+  })
 })
+
+function SubpixelProbe({ containerWidth }: { containerWidth: number }) {
+  const { contentRef, isOverflowing } = useTextOverflow()
+
+  useLayoutEffect(() => {
+    const element = contentRef.current
+    if (!element) return
+
+    Object.defineProperty(element, 'scrollWidth', { configurable: true, get: () => containerWidth })
+    Object.defineProperty(element, 'clientWidth', { configurable: true, get: () => containerWidth })
+    element.getBoundingClientRect = () => ({
+      width: containerWidth,
+      height: 16,
+      top: 0,
+      left: 0,
+      right: containerWidth,
+      bottom: 16,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    })
+  }, [containerWidth, contentRef])
+
+  return (
+    <>
+      <span
+        ref={ contentRef as React.RefObject<HTMLSpanElement | null> }
+        style={ { whiteSpace: 'nowrap' } }
+      >
+        Bibliothek
+      </span>
+      <span data-testid="subpixel-flag">{ String(isOverflowing) }</span>
+    </>
+  )
+}
 
 interface ProbeProps {
   shown: boolean
