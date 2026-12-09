@@ -1,10 +1,13 @@
 'use client'
 
 import { debounce } from '@jl-org/tool'
-import { useLatestCallback } from 'hooks'
+import { useLatestCallback, useWheelZoom } from 'hooks'
 import { motion, useMotionValue, useTransform } from 'motion/react'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Loading } from '../../Loading'
+
+const DEFAULT_MIN_SCALE = 0.1
+const DEFAULT_MAX_SCALE = 5
 
 /**
  * 预览图片组件
@@ -25,6 +28,8 @@ export const PreviewImage = memo<PreviewImageProps>(({
   onLoad,
   insets,
   maxWidth,
+  minScale = DEFAULT_MIN_SCALE,
+  maxScale = DEFAULT_MAX_SCALE,
 }) => {
   const containerRef = useRef<HTMLImageElement>(null)
 
@@ -70,19 +75,17 @@ export const PreviewImage = memo<PreviewImageProps>(({
     userScale.set(scale)
   }, [position.x, position.y, rotation, scale, x, y, rotate, userScale])
 
-  /** 处理滚轮缩放 */
-  const handleWheel = useLatestCallback((e: WheelEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+  /** 处理滚轮 / 触控板缩放 */
+  const handleWheel = useWheelZoom(({ factor }) => {
+    const currentScale = userScale.get()
+    const newScale = Math.max(minScale, Math.min(maxScale, currentScale * factor))
+    if (newScale === currentScale) return
+
     isUserInteractingRef.current = true
     setIsUserInteracting(true)
 
-    const delta = e.deltaY > 0
-      ? -0.1
-      : 0.1
-    const newScale = Math.max(0.1, Math.min(5, scale + delta))
-    onScaleChange(newScale)
     userScale.set(newScale)
+    onScaleChange(newScale)
 
     /** 使用 debounce 延迟重置交互标志，确保滚轮连续操作时不会恢复动画 */
     resetInteractionFlag()
@@ -274,6 +277,16 @@ export interface PreviewImageProps {
    * 不传则只受视口可用宽度约束
    */
   maxWidth?: number
+  /**
+   * 滚轮 / 触控板缩放的最小倍率
+   * @default 0.1
+   */
+  minScale?: number
+  /**
+   * 滚轮 / 触控板缩放的最大倍率
+   * @default 5
+   */
+  maxScale?: number
 }
 
 export interface PreviewImageInsets {

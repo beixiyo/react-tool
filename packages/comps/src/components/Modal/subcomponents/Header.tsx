@@ -83,7 +83,7 @@ export function Header(
   return (
     <div
       className={ cn(
-        `flex items-start justify-between rounded-t w-full`,
+        `flex shrink-0 items-start justify-between rounded-t w-full`,
         headerClassName,
       ) }
       style={ headerStyle }

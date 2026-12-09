@@ -1,6 +1,5 @@
-// oxlint-disable react-hooks/exhaustive-deps
 import { useLatestCallback, useLatestRef } from 'hooks'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { OptionLike } from '../../../utils/optionTree'
 import { getEnabledBoundaryIndex } from '../../../utils/optionTree'
 
@@ -10,8 +9,8 @@ import { getEnabledBoundaryIndex } from '../../../utils/optionTree'
  * `menuStack[i + 1]` 是 `menuStack[i]` 中某个已展开选项的 children
  */
 export function useCascaderMenuStack<T extends OptionLike>(options: T[]) {
-  const [menuStack, setMenuStack] = useState<T[][]>([options])
-  const [highlightedIndices, setHighlightedIndices] = useState<number[]>([-1])
+  const [rawMenuStack, setMenuStack] = useState<T[][]>([options])
+  const [highlightedIndices, setHighlightedIndices] = useState<number[]>(() => [getEnabledBoundaryIndex(options, 1)])
 
   /** 用最新 options 的引用兜底，供 effect 与事件回调读取 */
   const optionsRef = useLatestRef(options)
@@ -21,26 +20,35 @@ export function useCascaderMenuStack<T extends OptionLike>(options: T[]) {
    * 避免父级内联传 options 时引用一变就重置已展开的菜单栈
    */
   const optionsSignature = getOptionsSignature(options)
+  const prevSignatureRef = useRef(optionsSignature)
   useEffect(() => {
+    if (prevSignatureRef.current === optionsSignature) return
+    prevSignatureRef.current = optionsSignature
     setMenuStack([optionsRef.current])
     setHighlightedIndices([getEnabledBoundaryIndex(optionsRef.current, 1)])
     /** 仅在 options 结构签名变化时重置，引用变化但结构不变时不重置 */
   }, [optionsSignature])
 
-  /** 结构不变但引用变化（如 label 更新）时，按已展开路径换成新对象，避免展示旧 label */
-  useEffect(() => {
-    setMenuStack((prev) =>
-      prev[0] === options
-        ? prev
-        : remapMenuStack(prev, options)
-    )
-  }, [options])
+  /**
+   * 结构不变但引用变化（如 label 更新、父级内联数组）时，在渲染期直接派生映射后的菜单栈，
+   * 避免在 useEffect([options]) 里反复 setState 导致嵌套更新超限（Maximum update depth exceeded）
+   */
+  const menuStack = useMemo(
+    () => (rawMenuStack[0] === options
+      ? rawMenuStack
+      : remapMenuStack(rawMenuStack, options)),
+    [rawMenuStack, options],
+  )
 
   const handleOptionHover = useLatestCallback((option: T, level: number, idx: number) => {
     if (option.disabled) return
 
     setMenuStack((prev) => {
-      const newStack = prev.slice(0, level + 1)
+      const currentOptions = optionsRef.current
+      const base = prev[0] === currentOptions
+        ? prev
+        : remapMenuStack(prev, currentOptions)
+      const newStack = base.slice(0, level + 1)
       if (option.children?.length) {
         newStack.push(option.children as T[])
       }

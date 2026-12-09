@@ -95,6 +95,8 @@ export const PreviewImg = memo(({
   maskClosable = true,
   windowDragMode = 'no-drag',
   imageMaxWidth,
+  minScale,
+  maxScale,
   zIndex,
   loading = false,
   onCopy,
@@ -470,6 +472,8 @@ export const PreviewImg = memo(({
         onLoad={ handleImageLoad }
         insets={ insets }
         maxWidth={ imageMaxWidth }
+        minScale={ minScale }
+        maxScale={ maxScale }
       />
 
       { /* 只有 URL 时无法预知图片尺寸，用居中指示器代替会变形的骨架占位 */ }

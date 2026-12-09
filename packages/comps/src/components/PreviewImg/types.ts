@@ -115,6 +115,16 @@ export type PreviewImgProps = {
    */
   imageMaxWidth?: number
   /**
+   * 滚轮 / 触控板缩放的最小倍率
+   * @default 0.1
+   */
+  minScale?: number
+  /**
+   * 滚轮 / 触控板缩放的最大倍率
+   * @default 5
+   */
+  maxScale?: number
+  /**
    * 预览层 z-index
    * @default Z.preview
    */
