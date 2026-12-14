@@ -121,8 +121,11 @@ const InnerTextarea = ({ ref, ...props }: TextareaProps) => {
   /** 处理输入变化 (由用户输入或程序化粘贴触发) */
   const handleChange = useCallback(
     (e: ChangeEvent<HTMLTextAreaElement>) => {
-      const value = e.target.value.slice(0, maxLength)
-      e.target.value = value
+      let value = e.target.value
+      if (maxLength != null && value.length > maxLength) {
+        value = value.slice(0, maxLength)
+        e.target.value = value
+      }
       handleChangeVal?.(value, e)
 
       if (autoResize) {

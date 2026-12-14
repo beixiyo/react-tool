@@ -29,26 +29,41 @@ export function useAutoResize<T extends HTMLElement = HTMLTextAreaElement>(
     const lineHeight = Number.parseFloat(cs.lineHeight) || Number.parseFloat(cs.fontSize) * 1.5
     const paddingY = Number.parseFloat(cs.paddingTop) + Number.parseFloat(cs.paddingBottom)
     const borderY = Number.parseFloat(cs.borderTopWidth) + Number.parseFloat(cs.borderBottomWidth)
+    const minHeight = minRows * lineHeight + paddingY + borderY
+    const maxHeight = maxRows != null
+      ? maxRows * lineHeight + paddingY + borderY
+      : null
 
-    /** 重置高度会让浏览器把 scrollTop 夹到 0，先记下来，定高后还原 */
+    /**
+     * 已达到最大高度且内容仍溢出时，高度一定停在 maxHeight，无需先置 `height: auto` 触发布局塌陷；
+     * 用同为整数的 scrollHeight 和 clientHeight 判断溢出，避免小数行高取整后误判
+     */
+    if (
+      maxHeight != null
+      && el.style.overflowY === 'auto'
+      && Math.abs(el.offsetHeight - maxHeight) < 1
+      && el.scrollHeight > el.clientHeight
+    ) {
+      syncOverflowScroll(el)
+      return
+    }
+
+    /** 重置高度会让浏览器把自身与外层可滚动祖先的 scrollTop 夹小，先记下来，定高后还原 */
     const prevScrollTop = el.scrollTop
+    const savedAncestorScrolls = captureAncestorScrollTops(el)
 
     /** 先重置高度，确保 scrollHeight 反映真实内容高度 */
     el.style.height = 'auto'
 
     /** border-box 下 scrollHeight 不含 border，需补回 */
     const contentHeight = el.scrollHeight + borderY
-    const minHeight = minRows * lineHeight + paddingY + borderY
 
     let target = Math.max(contentHeight, minHeight)
     let overflow = false
 
-    if (maxRows != null) {
-      const maxHeight = maxRows * lineHeight + paddingY + borderY
-      if (target > maxHeight) {
-        target = maxHeight
-        overflow = true
-      }
+    if (maxHeight != null && target > maxHeight) {
+      target = maxHeight
+      overflow = true
     }
 
     el.style.height = `${target}px`
@@ -56,15 +71,8 @@ export function useAutoResize<T extends HTMLElement = HTMLTextAreaElement>(
       ? 'auto'
       : 'hidden'
 
-    if (!overflow) return
-
-    /** 光标在末尾（输入、粘贴后的常态）时跟随到底部，否则保持原滚动位置 */
-    const caretAtEnd = document.activeElement === el
-      && 'selectionEnd' in el
-      && el.selectionEnd === (el as unknown as HTMLTextAreaElement).value.length
-    el.scrollTop = caretAtEnd
-      ? el.scrollHeight
-      : prevScrollTop
+    if (overflow) syncOverflowScroll(el, prevScrollTop)
+    restoreAncestorScrollTops(savedAncestorScrolls)
   })
 
   /**
@@ -103,6 +111,32 @@ export function useAutoResize<T extends HTMLElement = HTMLTextAreaElement>(
   }, [autoResize, inputRef.current])
 
   return adjustHeight
+}
+
+/** 受控值更新不一定触发浏览器跟随光标；只有重测高度后才需要还原原滚动位置 */
+function syncOverflowScroll(el: HTMLElement, prevScrollTop?: number) {
+  if (el === document.activeElement && el instanceof HTMLTextAreaElement && el.selectionEnd === el.value.length) {
+    el.scrollTop = el.scrollHeight
+  }
+  else if (prevScrollTop != null) {
+    el.scrollTop = prevScrollTop
+  }
+}
+
+function captureAncestorScrollTops(el: HTMLElement): Array<[HTMLElement, number]> {
+  const saved: Array<[HTMLElement, number]> = []
+  let node = el.parentElement
+  while (node) {
+    if (node.scrollTop > 0) saved.push([node, node.scrollTop])
+    node = node.parentElement
+  }
+  return saved
+}
+
+function restoreAncestorScrollTops(saved: Array<[HTMLElement, number]>): void {
+  for (const [node, scrollTop] of saved) {
+    if (node.scrollTop !== scrollTop) node.scrollTop = scrollTop
+  }
 }
 
 export type UseAutoResizeOptions<T extends HTMLElement = HTMLTextAreaElement> = {
