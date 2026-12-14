@@ -39,7 +39,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "@jl-org/tool": "^5.3.1",
+    "@jl-org/tool": "^6.2.0",
     "hooks": "workspace:*"
   },
   "peerDependencies": {

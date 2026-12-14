@@ -22,8 +22,8 @@ importers:
         specifier: ^0.1.3
         version: 0.1.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@jl-org/tool':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.2.0
+        version: 6.2.0
       '@zumer/snapdom':
         specifier: ^1.2.2
         version: 1.9.14
@@ -154,9 +154,21 @@ importers:
       '@codemirror/view':
         specifier: ^6.38.0
         version: 6.43.6
+      '@jl-org/tool':
+        specifier: ^6.2.0
+        version: 6.2.0
       '@preact/signals-react':
         specifier: ^3.7.0
         version: 3.10.3(react@19.3.1)
+      '@tanstack/db':
+        specifier: 1.0.0-rc.1.8
+        version: 1.0.0-rc.1.8(typescript@7.0.2)
+      '@tanstack/react-db':
+        specifier: 1.0.0-rc.1.8
+        version: 1.0.0-rc.1.8(react@19.3.1)(typescript@7.0.2)
+      '@tanstack/react-query':
+        specifier: 5.108.6
+        version: 5.108.6(@types/react@19.3.0)(react@19.3.1)
       codemirror:
         specifier: ^6.0.2
         version: 6.0.2
@@ -280,8 +292,8 @@ importers:
   packages/comps:
     dependencies:
       '@jl-org/tool':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.2.0
+        version: 6.2.0
       '@tanstack/react-table':
         specifier: ^8.21.3
         version: 8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -338,14 +350,14 @@ importers:
   packages/config:
     dependencies:
       '@jl-org/tool':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.2.0
+        version: 6.2.0
 
   packages/hooks:
     dependencies:
       '@jl-org/tool':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.2.0
+        version: 6.2.0
       config:
         specifier: workspace:*
         version: link:../config
@@ -362,8 +374,8 @@ importers:
   packages/i18n:
     dependencies:
       '@jl-org/tool':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.2.0
+        version: 6.2.0
       hooks:
         specifier: workspace:*
         version: link:../hooks
@@ -394,8 +406,8 @@ importers:
   packages/utils:
     dependencies:
       '@jl-org/tool':
-        specifier: ^5.3.1
-        version: 5.3.1
+        specifier: ^6.2.0
+        version: 6.2.0
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -872,6 +884,9 @@ packages:
 
   '@jl-org/tool@5.3.1':
     resolution: {integrity: sha512-a64MTkJh/Uyvfa9whkdlas9N60shLbMG/T5NIgzyjFzHWBDDIBlsZnJR+nnIR/9oUy1VW4HCFnB3IWTrd9Ysag==}
+
+  '@jl-org/tool@6.2.0':
+    resolution: {integrity: sha512-WYA/epy7V9YyIZdgEQDJW1hgCTyupw+duzLdkXLSEPXtyg71dYJECeiyHUofqGlWdz+sSykyESz46zsKjx5TxQ==}
 
   '@jl-org/ts-tool@0.0.8':
     resolution: {integrity: sha512-2YwGmzod5LBOi7cKknRXn2H9xcp99OhokZJ55t+kg7wvPST4obcwLxO03ji0gVuFoHp5BgrkwzDICV+z1a3TDg==}
@@ -1644,6 +1659,43 @@ packages:
     resolution: {integrity: sha512-eHpMeX4JXfVNJDEcsouTeCBubJBTcTLigeaw/NTUW6PB5ATKKXdyonnXgTBX2VuRbjz1hjfz6C5XAhr52ImQXA==}
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
+
+  '@tanstack/db-ivm@1.0.0-rc.1.6':
+    resolution: {integrity: sha512-dMuXUsama1Cr1l2oC7Vyhzd6kxF3GUO6Cgz/Ur8KJ/ekX8M3UWSp8LsSpGes6N7HgGGqElbQigxAoHWFhSZasg==}
+    peerDependencies:
+      typescript: '>=4.7'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@tanstack/db@1.0.0-rc.1.8':
+    resolution: {integrity: sha512-DvYb2YwXb8/O+tNR7GTtyaRmxPil3xYHxEdcTx8xYJR87jqBbdL76ahjdjswlJXUyFDo/eByQuW/QIrNIPxj8w==}
+    peerDependencies:
+      typescript: '>=4.7'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@tanstack/pacer-lite@0.3.0':
+    resolution: {integrity: sha512-+YeHKWX5Zd1Irga2smwAolGtzOcf8VVYhM2QI5XEA5TN58iKKufTjhvrbTCEgLLglR1ynHMGVT/l4m5PkwOdaw==}
+    engines: {node: '>=20'}
+
+  '@tanstack/query-core@5.108.6':
+    resolution: {integrity: sha512-HvF8gQzWHTd3rSQcY/0wa11qeeCXSd5AOiqzJGiE6tSnA81Y61/aEgt9j94FcBPscMNof+ViDnWPBCOOrxW2fw==}
+
+  '@tanstack/react-db@1.0.0-rc.1.8':
+    resolution: {integrity: sha512-YzjVC335bCogHIU1oZOmAjolbe3asswJ8SLFn1aFX6yd82j8MigiPfPXV03UwFjvjk1hEes9kdSxuvihKlvGkA==}
+    peerDependencies:
+      react: 19.3.1
+
+  '@tanstack/react-query@5.108.6':
+    resolution: {integrity: sha512-kPEd8Vx2KoF80G7PhIdTJ3FHGGLtg9lUgIH4E92HlxCCIit8sa3GuKejEo4V2jezU7ebv3rmRuKMinAYXz+jPA==}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      react: 19.3.1
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
 
   '@tanstack/react-table@8.21.3':
     resolution: {integrity: sha512-5nNMTSETP4ykGegmVkhjcS8tTLW6Vl4axfEGQN3v0zdHYbK4UfoqfPChclTrJ4EoK9QynqAu9oUf8VEmrpZ5Ww==}
@@ -4964,6 +5016,8 @@ snapshots:
 
   '@jl-org/tool@5.3.1': {}
 
+  '@jl-org/tool@6.2.0': {}
+
   '@jl-org/ts-tool@0.0.8': {}
 
   '@jl-org/vite-auto-route@2.0.2': {}
@@ -5592,6 +5646,36 @@ snapshots:
       '@tailwindcss/oxide': 4.3.2
       tailwindcss: 4.3.2
       vite: 8.2.1(@types/node@24.13.3)(jiti@2.7.0)(sass-embedded@1.100.0)(sass@1.100.0)(yaml@2.9.0)
+
+  '@tanstack/db-ivm@1.0.0-rc.1.6(typescript@7.0.2)':
+    optionalDependencies:
+      typescript: 7.0.2
+
+  '@tanstack/db@1.0.0-rc.1.8(typescript@7.0.2)':
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+      '@tanstack/db-ivm': 1.0.0-rc.1.6(typescript@7.0.2)
+      '@tanstack/pacer-lite': 0.3.0
+    optionalDependencies:
+      typescript: 7.0.2
+
+  '@tanstack/pacer-lite@0.3.0': {}
+
+  '@tanstack/query-core@5.108.6': {}
+
+  '@tanstack/react-db@1.0.0-rc.1.8(react@19.3.1)(typescript@7.0.2)':
+    dependencies:
+      '@tanstack/db': 1.0.0-rc.1.8(typescript@7.0.2)
+      react: 19.3.1
+    transitivePeerDependencies:
+      - typescript
+
+  '@tanstack/react-query@5.108.6(@types/react@19.3.0)(react@19.3.1)':
+    dependencies:
+      '@tanstack/query-core': 5.108.6
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.0
 
   '@tanstack/react-table@8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:

@@ -51,6 +51,7 @@ export const COMPONENT_DESCRIPTIONS: Record<string, string> = {
   Popover: '弹出层组件，支持多种定位和自定义内容',
   Sidebar: '侧边栏组件，支持折叠和自定义内容',
   KeepAlive: '缓存组件，用于保持组件状态',
+  TodoLab: '待办工作区：操作任务和会议关联，观察乐观更新、失败回滚与持久化',
   Border: '边框组件，支持多种样式和动画效果',
   GridBg: '网格背景组件，支持自定义样式和动画',
   PhoneFrame: '手机框架组件，用于移动端预览',

@@ -144,6 +144,7 @@ const COMPONENT_CATEGORIES: Record<string, CategoryValue> = {
   virtualWaterfall: 'advanced',
   virtualDyScroll: 'advanced',
   tanstackVirtual: 'advanced',
+  todoLab: 'advanced',
   infiniteScroll: 'advanced',
   lazyimg: 'advanced',
   pageSnapshots: 'advanced',
