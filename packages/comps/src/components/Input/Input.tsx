@@ -125,7 +125,7 @@ const InnerInput = ({ ref, ...props }: InputProps) => {
   )
 
   const containerClasses = cn(
-    'relative w-full flex items-center',
+    'relative w-full flex items-center transition-colors',
     !isUnderlined && bordered && 'border',
     !isUnderlined && roundedClass,
     sizeStyles.className,
@@ -135,7 +135,7 @@ const InnerInput = ({ ref, ...props }: InputProps) => {
       'focus-within:ring-1 focus-within:ring-danger/20': !isUnderlined && actualError && !disabled,
       'border-danger': !isUnderlined && bordered && actualError && !disabled,
       'bg-background2 text-textDisabled cursor-not-allowed': !isUnderlined && disabled,
-      'border-border2': !isUnderlined && bordered && isFocused && !actualError && !disabled,
+      'border-[1.5px] border-text': !isUnderlined && bordered && isFocused && !actualError && !disabled,
       'hover:border-border2': !isUnderlined && bordered && !isFocused && !actualError && !disabled,
       'cursor-not-allowed': isUnderlined && disabled,
     },

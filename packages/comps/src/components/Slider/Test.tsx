@@ -1,5 +1,6 @@
 'use client'
 
+import { Infinity as InfinityIcon } from 'lucide-react'
 import { useState } from 'react'
 import { ThemeToggle } from '../ThemeToggle'
 import { Slider } from './index'
@@ -13,6 +14,9 @@ function SliderTest() {
   const [value3, setValue3] = useState(50)
   const [value4, setValue4] = useState(75)
   const [value5, setValue5] = useState(40)
+  const [usagePercent, setUsagePercent] = useState(66)
+  const [unlimitedPercent, setUnlimitedPercent] = useState(64)
+  const [tooltipMode, setTooltipMode] = useState<'auto' | 'open' | 'closed'>('open')
 
   return (
     <div className="bg-background h-screen overflow-auto p-6">
@@ -403,6 +407,250 @@ function SliderTest() {
                 })() }
               </span>
             </p>
+          </div>
+        </div>
+
+        { /* 只读展示、常驻气泡与轨道内刻度 */ }
+        <div className="space-y-8">
+          <div className="bg-background2 border-border rounded-lg border p-6 shadow-lg">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-text text-lg font-semibold">
+                  只读用量标尺（readOnly + tooltip.open + dotPlacement=&apos;on-track&apos;）
+                </h2>
+                <p className="text-text3 mt-1 text-xs">
+                  不可拖拽/键盘修改，保持正常色彩不灰化；气泡常驻并跟随手柄对齐，白点嵌入粗轨道内
+                </p>
+              </div>
+              <div className="flex items-center gap-2 text-xs">
+                <span className="text-text2">模拟数值：</span>
+                { [28, 66, 82].map((preset) => (
+                  <button
+                    key={ preset }
+                    type="button"
+                    onClick={ () => setUsagePercent(preset) }
+                    className={
+                      usagePercent === preset
+                        ? 'bg-brand rounded-md px-2.5 py-1 text-white'
+                        : 'bg-background border-border text-text2 hover:text-text rounded-md border px-2.5 py-1'
+                    }
+                  >
+                    { Math.round((preset / 100) * 24) } h
+                  </button>
+                )) }
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              { /* 双基准点用量标尺 */ }
+              <div className="rounded-2xl border border-[#E0E0FF] bg-background px-4 py-3 dark:border-border">
+                <div className="relative pb-5.5 pt-18.5">
+                  <Slider
+                    readOnly
+                    min={ 0 }
+                    max={ 100 }
+                    value={ usagePercent }
+                    ariaLabel="月度用量标尺"
+                    className="px-0"
+                    marks={ {
+                      7: {
+                        label: 'Free · 5 h',
+                        align: 'start',
+                        labelClassName: 'font-normal text-text2/85',
+                        style: { left: 0 },
+                      },
+                      86: {
+                        label: 'Premium · 20 h',
+                        align: 'end',
+                        labelClassName: 'font-semibold text-brand',
+                        style: { left: '90%' },
+                      },
+                    } }
+                    tooltip={ {
+                      open: true,
+                      position: 'top',
+                      offset: 10,
+                      className: 'rounded-[12px] bg-background px-[12px] py-[4px] text-center drop-shadow-[0px_4px_16px_rgba(0,0,0,0.08)] dark:border dark:border-border',
+                      formatter: (val) => (
+                        <div className="flex flex-col items-center whitespace-nowrap">
+                          <span className="text-[22px] font-semibold leading-8 text-brand">
+                            { Math.round((val / 100) * 24) } h
+                          </span>
+                          <span className="text-[12px] font-medium leading-3.5 text-text2">
+                            Usage this month
+                          </span>
+                        </div>
+                      ),
+                    } }
+                    styleConfig={ {
+                      track: {
+                        sizeClassName: 'h-[14px]',
+                        rounded: 'rounded-[8px]',
+                        background: 'bg-[#E0E0FF] dark:bg-brand/20',
+                      },
+                      fill: {
+                        color: 'bg-linear-to-r from-[#98A0FF] to-brand',
+                        rounded: 'rounded-[8px]',
+                      },
+                      handle: {
+                        sizeClassName: 'size-[14px]',
+                        color: 'bg-brand border-white',
+                        border: 'border-2',
+                        hover: '',
+                        focus: '',
+                        style: { boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
+                      },
+                      marks: {
+                        dotPlacement: 'on-track',
+                        dotSizeClassName: 'size-[6px]',
+                        dotColor: 'bg-white/90',
+                        activeDotColor: 'bg-white/85',
+                        labelClassName: 'mt-[8px] text-[12px] leading-[14px]',
+                      },
+                    } }
+                  />
+                </div>
+              </div>
+
+              { /* 渐隐轨道 + 无右圆点无限标尺 */ }
+              <div className="rounded-2xl border border-[#E0E0FF] bg-background px-4 py-3 dark:border-border">
+                <div className="relative pb-5.5 pt-18.5">
+                  <Slider
+                    readOnly
+                    min={ 0 }
+                    max={ 100 }
+                    value={ unlimitedPercent }
+                    ariaLabel="累计用量标尺"
+                    className="px-0"
+                    marks={ {
+                      7: {
+                        label: 'Free · 5 h',
+                        align: 'start',
+                        labelClassName: 'font-normal text-text2/85',
+                        style: { left: 0 },
+                      },
+                      100: {
+                        showDot: false,
+                        label: 'Unlimited',
+                        align: 'end',
+                        labelClassName: 'font-semibold text-brand',
+                      },
+                    } }
+                    tooltip={ {
+                      open: true,
+                      position: 'top',
+                      offset: 10,
+                      className: 'rounded-[12px] bg-background px-[12px] py-[4px] text-center drop-shadow-[0px_4px_16px_rgba(0,0,0,0.08)] dark:border dark:border-border',
+                      formatter: (val) => (
+                        <div className="flex flex-col items-center whitespace-nowrap">
+                          <span className="text-[22px] font-semibold leading-8 text-brand">
+                            { Math.round((val / 100) * 50) } h
+                          </span>
+                          <span className="text-[12px] font-medium leading-3.5 text-text2">
+                            Recorded so far
+                          </span>
+                        </div>
+                      ),
+                    } }
+                    styleConfig={ {
+                      track: {
+                        sizeClassName: 'h-[14px]',
+                        rounded: 'rounded-[8px]',
+                        background: 'bg-[linear-gradient(90deg,#E0E0FF_0%,#E0E0FF_61.37%,rgba(224,224,255,0)_100%)] dark:bg-none dark:bg-brand/20',
+                      },
+                      fill: {
+                        color: 'bg-linear-to-r from-[#98A0FF] to-brand',
+                        rounded: 'rounded-[8px]',
+                      },
+                      handle: {
+                        sizeClassName: 'size-[14px]',
+                        color: 'bg-brand border-white',
+                        border: 'border-2',
+                        hover: '',
+                        focus: '',
+                        style: { boxShadow: '0 1px 2px rgba(0, 0, 0, 0.08)' },
+                      },
+                      marks: {
+                        dotPlacement: 'on-track',
+                        dotSizeClassName: 'size-[6px]',
+                        dotColor: 'bg-white/90',
+                        activeDotColor: 'bg-white/85',
+                        labelClassName: 'mt-[8px] text-[12px] leading-[14px]',
+                      },
+                    } }
+                  />
+                  <InfinityIcon
+                    aria-hidden
+                    className="pointer-events-none absolute right-0 top-18.5 h-3.5 w-5 text-brand"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          { /* 受控 Tooltip 显隐 & 可拖拽轨道内刻度 */ }
+          <div className="bg-background2 border-border rounded-lg border p-6 shadow-lg">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-text text-lg font-semibold">
+                  受控 Tooltip 显隐 + 可交互轨道内刻度
+                </h2>
+                <p className="text-text3 mt-1 text-xs">
+                  切换 tooltip.open（跟随悬停 / 常驻显示 / 始终隐藏），拖拽可同步观察右上方累计标尺数值
+                </p>
+              </div>
+              <div className="flex items-center gap-2 text-xs">
+                { (['auto', 'open', 'closed'] as const).map((mode) => (
+                  <button
+                    key={ mode }
+                    type="button"
+                    onClick={ () => setTooltipMode(mode) }
+                    className={
+                      tooltipMode === mode
+                        ? 'bg-brand rounded-md px-2.5 py-1 text-white'
+                        : 'bg-background border-border text-text2 hover:text-text rounded-md border px-2.5 py-1'
+                    }
+                  >
+                    { mode === 'auto'
+                      ? '悬停/拖拽'
+                      : mode === 'open'
+                      ? '常驻显示'
+                      : '始终隐藏' }
+                  </button>
+                )) }
+              </div>
+            </div>
+
+            <div className="pb-6 pt-12">
+              <Slider
+                value={ unlimitedPercent }
+                onChange={ (val) => setUnlimitedPercent(val as number) }
+                ariaLabel="受控 Tooltip 演示"
+                marks={ {
+                  0: { label: '0 h', align: 'start' },
+                  50: { label: '25 h', align: 'center' },
+                  100: { label: '50 h', align: 'end' },
+                } }
+                tooltip={ {
+                  open: tooltipMode === 'auto'
+                    ? undefined
+                    : tooltipMode === 'open',
+                  offset: 10,
+                  formatter: (val) => `${Math.round((val / 100) * 50)} h`,
+                } }
+                styleConfig={ {
+                  track: {
+                    sizeClassName: 'h-2.5',
+                  },
+                  marks: {
+                    dotPlacement: 'on-track',
+                    dotSizeClassName: 'size-1.5',
+                    dotColor: 'bg-text3/60',
+                    activeDotColor: 'bg-white',
+                  },
+                } }
+              />
+            </div>
           </div>
         </div>
       </div>

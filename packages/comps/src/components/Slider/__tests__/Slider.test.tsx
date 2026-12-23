@@ -119,6 +119,45 @@ describe('Slider 尺寸类名', () => {
   })
 })
 
+describe('Slider 只读与轨道内刻度展示', () => {
+  it('readOnly 模式下禁止键盘与轨道点击修改且不应用禁用灰化', () => {
+    const onChange = vi.fn()
+    render(
+      <Slider
+        readOnly
+        ariaLabel="只读用量"
+        value={ 60 }
+        onChange={ onChange }
+        tooltip={ { open: true, formatter: (val) => `${val}h` } }
+        marks={ {
+          10: { label: 'Free · 5 h', align: 'start' },
+          90: { label: 'Premium · 20 h', align: 'end', showDot: false },
+        } }
+        styleConfig={ {
+          marks: { dotPlacement: 'on-track' },
+        } }
+      />,
+    )
+
+    const handle = screen.getByRole('slider', { name: '只读用量' })
+    const track = handle.parentElement!
+    mockSliderRect(handle)
+
+    expect(handle.getAttribute('aria-readonly')).toBe('true')
+    expect(handle.getAttribute('tabindex')).toBe('-1')
+    expect(handle.classList.contains('opacity-50')).toBe(false)
+    expect(handle.classList.contains('cursor-not-allowed')).toBe(false)
+    expect(screen.getByText('60h')).toBeTruthy()
+    expect(screen.getByText('Free · 5 h')).toBeTruthy()
+    expect(screen.getByText('Premium · 20 h')).toBeTruthy()
+
+    fireEvent.keyDown(handle, { key: 'ArrowRight' })
+    fireEvent.mouseDown(track, { clientX: 85, clientY: 10 })
+    expect(onChange).not.toHaveBeenCalled()
+    expect(handle.getAttribute('aria-valuenow')).toBe('60')
+  })
+})
+
 function mockSliderRect(handle: HTMLElement) {
   const slider = handle.parentElement!.parentElement!.parentElement!
   vi.spyOn(slider, 'getBoundingClientRect').mockReturnValue({

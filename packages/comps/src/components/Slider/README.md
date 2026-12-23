@@ -52,6 +52,7 @@ src/components/
 | 属性               | 类型                                            | 默认值  | 说明                                                 |
 | ------------------ | ----------------------------------------------- | ------- | ---------------------------------------------------- |
 | `disabled`         | `boolean`                                       | `false` | 值为 true 时，滑块为禁用状态                         |
+| `readOnly`         | `boolean`                                       | `false` | 只读展示态：禁止交互但保持正常色彩，不执行禁用灰化   |
 | `keyboard`         | `boolean`                                       | `true`  | 支持使用键盘操作 handler                             |
 | `dots`             | `boolean`                                       | `false` | 是否只能拖拽到刻度上                                 |
 | `included`         | `boolean`                                       | `true`  | marks 不为空对象时有效，值为 true 时表示值为包含关系 |
@@ -70,16 +71,25 @@ src/components/
 
 ### TooltipConfig
 
-| 属性        | 类型                                 | 说明             |
-| ----------- | ------------------------------------ | ---------------- |
-| `formatter` | `(value: number) => React.ReactNode` | 自定义格式化函数 |
+| 属性             | 类型                                                | 默认值           | 说明                                                             |
+| ---------------- | --------------------------------------------------- | ---------------- | ---------------------------------------------------------------- |
+| `formatter`      | `(value: number) => React.ReactNode`                | -                | 自定义格式化函数                                                 |
+| `position`       | `'top' \| 'bottom' \| 'left' \| 'right' \| 'auto'` | `'auto'`         | 提示框方向                                                       |
+| `open`           | `boolean`                                           | `undefined`      | 受控显隐：`true` 常驻显示，`false` 隐藏，`undefined` 悬停/拖拽   |
+| `className`      | `string`                                            | -                | 自定义提示框容器类名                                             |
+| `arrowClassName` | `string`                                            | -                | 自定义提示框角标类名                                             |
+| `offset`         | `number`                                            | `TOOLTIP_OFFSET` | 提示框与手柄间距（px）                                           |
 
 ### MarkConfig
 
-| 属性    | 类型                  | 说明       |
-| ------- | --------------------- | ---------- |
-| `label` | `React.ReactNode`     | 标签内容   |
-| `style` | `React.CSSProperties` | 自定义样式 |
+| 属性             | 类型                           | 默认值     | 说明                                                      |
+| ---------------- | ------------------------------ | ---------- | --------------------------------------------------------- |
+| `label`          | `React.ReactNode`              | -          | 标签内容（省略时仅渲染刻度点）                            |
+| `style`          | `React.CSSProperties`          | -          | 标签自定义内联样式                                        |
+| `showDot`        | `boolean`                      | `true`     | 是否渲染刻度圆点                                          |
+| `dotClassName`   | `string`                       | -          | 单个刻度点自定义类名                                      |
+| `labelClassName` | `string`                       | -          | 单个标签自定义类名                                        |
+| `align`          | `'start' \| 'center' \| 'end'` | `'center'` | `dotPlacement: 'on-track'` 时水平标签相对刻度点的对齐方式 |
 
 ### SliderStyleConfig
 
@@ -92,37 +102,44 @@ src/components/
 
 #### HandleStyleConfig
 
-| 属性         | 类型     | 默认值                                                                                       | 说明     |
-| ------------ | -------- | -------------------------------------------------------------------------------------------- | -------- |
-| `sizeClassName` | `string` | `'w-4 h-4'`                                                                                  | 手柄大小 |
-| `color`      | `string` | `'bg-background border-brand'`                                                               | 手柄颜色 |
-| `border`     | `string` | `'border-2'`                                                                                 | 手柄边框 |
-| `rounded-xs` | `string` | `'rounded-full'`                                                                             | 手柄圆角 |
-| `hover`      | `string` | `'hover:shadow-sm'`                                                          | 悬停效果 |
-| `focus`      | `string` | `'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand'` | 键盘焦点效果 |
+| 属性            | 类型                  | 默认值                                                                         | 说明             |
+| --------------- | --------------------- | ------------------------------------------------------------------------------ | ---------------- |
+| `sizeClassName` | `string`              | `'w-4 h-4'`                                                                    | 手柄大小         |
+| `color`         | `string`              | `'bg-background border-brand'`                                                 | 手柄颜色         |
+| `border`        | `string`              | `'border-2'`                                                                   | 手柄边框         |
+| `rounded`       | `string`              | `'rounded-full'`                                                               | 手柄圆角         |
+| `hover`         | `string`              | `'hover:shadow-sm'`                                                            | 悬停效果         |
+| `focus`         | `string`              | `'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand'` | 键盘焦点效果     |
+| `style`         | `React.CSSProperties` | -                                                                              | 手柄自定义样式   |
 
 #### TrackStyleConfig
 
-| 属性         | 类型     | 默认值            | 说明          |
-| ------------ | -------- | ----------------- | ------------- |
-| `background` | `string` | `'bg-border'`     | 轨道背景颜色  |
-| `sizeClassName` | `string` | `'h-1'` / `'w-1'` | 轨道粗细（水平为高、垂直为宽） |
-| `rounded-xs` | `string` | `'rounded-full'`  | 轨道圆角      |
+| 属性            | 类型                  | 默认值            | 说明                           |
+| --------------- | --------------------- | ----------------- | ------------------------------ |
+| `background`    | `string`              | `'bg-border'`     | 轨道背景颜色                   |
+| `sizeClassName` | `string`              | `'h-1'` / `'w-1'` | 轨道粗细（水平为高、垂直为宽） |
+| `rounded`       | `string`              | `'rounded-full'`  | 轨道圆角                       |
+| `style`         | `React.CSSProperties` | -                 | 轨道背景自定义样式（如渐变）   |
 
 #### FillStyleConfig
 
-| 属性         | 类型     | 默认值           | 说明       |
-| ------------ | -------- | ---------------- | ---------- |
-| `color`      | `string` | `'bg-brand'`     | 进度条颜色 |
-| `rounded-xs` | `string` | `'rounded-full'` | 进度条圆角 |
+| 属性      | 类型                  | 默认值           | 说明             |
+| --------- | --------------------- | ---------------- | ---------------- |
+| `color`   | `string`              | `'bg-brand'`     | 进度条颜色       |
+| `rounded` | `string`              | `'rounded-full'` | 进度条圆角       |
+| `style`   | `React.CSSProperties` | -                | 进度条自定义样式 |
 
 #### MarksStyleConfig
 
-| 属性             | 类型     | 默认值                           | 说明               |
-| ---------------- | -------- | -------------------------------- | ------------------ |
-| `dotColor`       | `string` | `'bg-background border-border2'` | 刻度点颜色         |
-| `activeDotColor` | `string` | `'bg-brand border-brand'`        | 激活状态刻度点颜色 |
-| `labelColor`     | `string` | `'text-text2'`                   | 标签文字颜色       |
+| 属性               | 类型                    | 默认值                           | 说明                                 |
+| ------------------ | ----------------------- | -------------------------------- | ------------------------------------ |
+| `dotPlacement`     | `'below' \| 'on-track'` | `'below'`                        | 刻度点位置：轨道下方或居中嵌入轨道内 |
+| `dotSizeClassName` | `string`                | `'w-1 h-1'`                      | 刻度点尺寸类名                       |
+| `dotClassName`     | `string`                | -                                | 刻度点自定义类名                     |
+| `dotColor`         | `string`                | `'bg-background border-border2'` | 刻度点颜色                           |
+| `activeDotColor`   | `string`                | `'bg-brand border-brand'`        | 激活状态刻度点颜色                   |
+| `labelColor`       | `string`                | `'text-text2'`                   | 标签文字颜色                         |
+| `labelClassName`   | `string`                | -                                | 标签自定义类名                       |
 
 ## 🎮 键盘操作
 

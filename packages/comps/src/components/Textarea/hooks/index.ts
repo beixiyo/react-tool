@@ -93,7 +93,7 @@ export function useStyles(
 
   /** 容器样式 */
   const containerClasses = cn(
-    'relative w-full rounded-lg',
+    'relative w-full rounded-lg transition-colors',
     showCount && 'flex flex-col',
     bordered && 'border',
     sizeStyles.className,
@@ -103,7 +103,7 @@ export function useStyles(
       'focus-within:ring-1 focus-within:ring-danger/20': actualError && !disabled,
       'border-danger': bordered && actualError && !disabled,
       'bg-background2 text-textDisabled cursor-not-allowed': disabled,
-      'border-border2': bordered && isFocused && !actualError && !disabled,
+      'border-[1.5px] border-text': bordered && isFocused && !actualError && !disabled,
       'hover:border-border2': bordered && !isFocused && !actualError && !disabled,
     },
     shadowed && 'shadow-card',

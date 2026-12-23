@@ -22,6 +22,8 @@ export const DEFAULT_STYLE_CONFIG: SliderStyleConfig = {
     rounded: 'rounded-full',
   },
   marks: {
+    dotPlacement: 'below',
+    dotSizeClassName: 'w-1 h-1',
     dotColor: 'bg-background border-border2',
     activeDotColor: 'bg-brand border-brand',
     labelColor: 'text-text2',
@@ -33,6 +35,7 @@ export const DEFAULT_STYLE_CONFIG: SliderStyleConfig = {
  */
 export const DEFAULT_PROPS = {
   disabled: false,
+  readOnly: false,
   keyboard: true,
   dots: false,
   included: true,

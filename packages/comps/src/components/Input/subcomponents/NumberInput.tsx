@@ -252,14 +252,14 @@ export const InnerNumberInput = ({ ref, ...props }: NumberInputProps) => {
   )
 
   const containerClasses = cn(
-    'relative w-full flex items-center border',
+    'relative w-full flex items-center border transition-colors',
     roundedClass,
     sizeStyles.className,
     {
       'border-border bg-background': !actualError && !disabled,
       'border-danger focus-within:border-danger focus-within:ring-1 focus-within:ring-danger/20': actualError && !disabled,
       'border-border bg-background2 text-textDisabled cursor-not-allowed': disabled,
-      'border-border2': isFocused && !actualError && !disabled,
+      'border-[1.5px] border-text': isFocused && !actualError && !disabled,
       'hover:border-border2': !isFocused && !actualError && !disabled,
     },
     disabled && disabledContainerClass,

@@ -21,7 +21,9 @@ export interface StackButtonProps extends Omit<ComponentPropsWithoutRef<'div'>, 
   defaultActiveId?: string
   /** 激活项变化时的回调 */
   onActiveChange?: (id: string) => void
-  /** 双击某项的回调 */
+  /** 点击某项时的回调（无论该项是否已激活都会触发） */
+  onItemClick?: (id: string) => void
+  /** 双击某项时的回调（基于同项 300ms 内连续两次点击判定，避免 layout 动画导致原生 dblclick 丢失） */
   onItemDoubleClick?: (id: string) => void
   /**
    * 尺寸或按钮大小（像素）

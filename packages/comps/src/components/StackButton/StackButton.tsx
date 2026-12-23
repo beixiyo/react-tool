@@ -2,9 +2,9 @@
 
 import { motion } from 'motion/react'
 import { useControllableState } from 'hooks'
-import { memo } from 'react'
+import { memo, useRef } from 'react'
 import { cn } from 'utils'
-import { ACTIVE_Z_INDEX, defaultConfig, sizeConfigs } from './constants'
+import { ACTIVE_Z_INDEX, defaultConfig, DOUBLE_CLICK_INTERVAL_MS, sizeConfigs } from './constants'
 import type { StackButtonProps } from './types'
 
 export const StackButton = memo(({
@@ -12,6 +12,7 @@ export const StackButton = memo(({
   activeId: controlledActiveId,
   defaultActiveId,
   onActiveChange,
+  onItemClick,
   onItemDoubleClick,
   size = 'md',
   width,
@@ -73,6 +74,28 @@ export const StackButton = memo(({
     defaultValue: defaultActiveId ?? items[0]?.id ?? '',
     onChange: onActiveChange,
   })
+
+  const lastClickRef = useRef<{ id: string; time: number } | null>(null)
+
+  const handleItemClick = (id: string) => {
+    onItemClick?.(id)
+    handleSelect(id)
+
+    if (!onItemDoubleClick) {
+      lastClickRef.current = null
+      return
+    }
+
+    const now = Date.now()
+    const prev = lastClickRef.current
+    if (prev && prev.id === id && now - prev.time < DOUBLE_CLICK_INTERVAL_MS) {
+      lastClickRef.current = null
+      onItemDoubleClick(id)
+      return
+    }
+
+    lastClickRef.current = { id, time: now }
+  }
 
   const rawActiveIndex = items.findIndex((item) => item.id === rawActiveId)
   /** activeId 不匹配任何项（受控传入非法 id / items 异步变更后旧 id 失效）时回退到首项，避免布局与层级以 -1 为基准错乱 */
@@ -151,10 +174,7 @@ export const StackButton = memo(({
           <motion.button
             key={ item.id }
             layout
-            onClick={ () => handleSelect(item.id) }
-            onDoubleClick={ onItemDoubleClick
-              ? () => onItemDoubleClick(item.id)
-              : undefined }
+            onClick={ () => handleItemClick(item.id) }
             className={ cn(
               'relative flex items-center justify-center cursor-pointer border',
               itemClassName,

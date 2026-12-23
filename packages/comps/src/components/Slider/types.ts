@@ -9,17 +9,53 @@ export type TooltipConfig = {
    * @default 'auto' - 自动根据slider方向选择
    */
   position?: 'top' | 'bottom' | 'left' | 'right' | 'auto'
+  /**
+   * 受控显隐：true 常驻显示，false 隐藏，undefined 跟随悬停与拖拽
+   * @default undefined
+   */
+  open?: boolean
+  /**
+   * 自定义提示框容器类名
+   */
+  className?: string
+  /**
+   * 自定义提示框角标类名
+   */
+  arrowClassName?: string
+  /**
+   * 提示框与手柄之间的间距（px）
+   * @default TOOLTIP_OFFSET
+   */
+  offset?: number
 }
 
 export type MarkConfig = {
   /**
-   * 标签内容
+   * 标签内容（省略时仅显示刻度点）
    */
-  label: React.ReactNode
+  label?: React.ReactNode
   /**
    * 自定义样式
    */
   style?: React.CSSProperties
+  /**
+   * 是否渲染刻度圆点
+   * @default true
+   */
+  showDot?: boolean
+  /**
+   * 单个刻度点自定义类名
+   */
+  dotClassName?: string
+  /**
+   * 单个标签自定义类名
+   */
+  labelClassName?: string
+  /**
+   * 水平轨道内刻度模式（dotPlacement: 'on-track'）下标签相对刻度点的对齐方式
+   * @default 'center'
+   */
+  align?: 'start' | 'center' | 'end'
 }
 
 export type SliderStyleConfig = {
@@ -57,6 +93,10 @@ export type SliderStyleConfig = {
      * @default 'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-brand'
      */
     focus?: string
+    /**
+     * 手柄自定义内联样式
+     */
+    style?: React.CSSProperties
   }
   /**
    * 轨道样式配置
@@ -77,6 +117,10 @@ export type SliderStyleConfig = {
      * @default 'rounded-full'
      */
     rounded?: string
+    /**
+     * 轨道背景自定义内联样式（如多段渐变）
+     */
+    style?: React.CSSProperties
   }
   /**
    * 进度条样式配置
@@ -92,11 +136,29 @@ export type SliderStyleConfig = {
      * @default 'rounded-full'
      */
     rounded?: string
+    /**
+     * 进度条自定义内联样式
+     */
+    style?: React.CSSProperties
   }
   /**
    * 刻度标记样式配置
    */
   marks?: {
+    /**
+     * 刻度点放置位置：'below' 位于轨道下方，'on-track' 居中嵌入轨道内
+     * @default 'below'
+     */
+    dotPlacement?: 'below' | 'on-track'
+    /**
+     * 刻度点尺寸类名
+     * @default 'w-1 h-1'
+     */
+    dotSizeClassName?: string
+    /**
+     * 刻度点自定义类名
+     */
+    dotClassName?: string
     /**
      * 刻度点颜色
      * @default 'bg-background border-border2'
@@ -112,6 +174,10 @@ export type SliderStyleConfig = {
      * @default 'text-text2'
      */
     labelColor?: string
+    /**
+     * 标签自定义类名
+     */
+    labelClassName?: string
   }
 }
 
@@ -122,6 +188,11 @@ export type SliderProps<T extends number | [number, number] = number> =
      * @default false
      */
     disabled?: boolean
+    /**
+     * 值为 true 时，滑块为只读展示态：禁止交互但保持正常色彩，不执行禁用灰化
+     * @default false
+     */
+    readOnly?: boolean
     /**
      * 支持使用键盘操作 handler
      * @default true

@@ -14,6 +14,7 @@ function InnerSlider<T extends number | [number, number] = number>(
     style,
     className,
     disabled = DEFAULT_PROPS.disabled,
+    readOnly = DEFAULT_PROPS.readOnly,
     keyboard = DEFAULT_PROPS.keyboard,
     dots = DEFAULT_PROPS.dots,
     included = DEFAULT_PROPS.included,
@@ -64,10 +65,12 @@ function InnerSlider<T extends number | [number, number] = number>(
     clampFn,
   )
 
+  const isInteractive = !disabled && !readOnly
+
   /** 拖拽事件处理 */
   const { handleStart: startPointerDrag, handleMove, handleEnd } = useDragHandlers(
     isDragging,
-    disabled,
+    !isInteractive,
     vertical,
     range,
     currentValue,
@@ -81,14 +84,14 @@ function InnerSlider<T extends number | [number, number] = number>(
 
   // 拖拽需要编程聚焦；浏览器有时会给这种指针焦点匹配 :focus-visible
   const handleStart = useCallback((event: React.MouseEvent | React.TouchEvent, index: number) => {
-    if (!disabled) setPointerFocus(true)
+    if (isInteractive) setPointerFocus(true)
     startPointerDrag(event, index)
-  }, [disabled, startPointerDrag])
+  }, [isInteractive, startPointerDrag])
 
   /** 键盘事件处理 */
   const { handleKeyDown: updateFromKeyboard } = useKeyboardHandler(
     keyboard,
-    disabled,
+    !isInteractive,
     step,
     min,
     max,
@@ -123,7 +126,7 @@ function InnerSlider<T extends number | [number, number] = number>(
 
   /** 处理轨道点击，移动最近的滑块到点击位置 */
   const handleTrackMouseDown = useCallback((event: React.MouseEvent) => {
-    if (disabled) return
+    if (!isInteractive) return
 
     /** 如果点击的是滑块本身，则让滑块自己的事件处理器来管理 */
     if ((event.target as HTMLElement).closest(`[${COMPONENT_DATA_ATTR.slider.handle}]`)) return
@@ -148,7 +151,7 @@ function InnerSlider<T extends number | [number, number] = number>(
       )
       ?.focus()
     handleStart(event, indexToDrag)
-  }, [disabled, vertical, pixelToValue, range, currentValue, handleStart])
+  }, [isInteractive, vertical, pixelToValue, range, currentValue, handleStart])
 
   return (
     <div
@@ -184,7 +187,7 @@ function InnerSlider<T extends number | [number, number] = number>(
               ? 'h-full'
               : 'w-full',
             finalStyleConfig.track.sizeClassName,
-            !disabled && 'cursor-pointer',
+            isInteractive && 'cursor-pointer',
           ) }
         >
           { /* 轨道背景 */ }
@@ -194,6 +197,7 @@ function InnerSlider<T extends number | [number, number] = number>(
               finalStyleConfig.track.background,
               finalStyleConfig.track.rounded,
             ) }
+            style={ finalStyleConfig.track.style }
           />
 
           { /* 轨道填充 */ }
@@ -239,7 +243,10 @@ function InnerSlider<T extends number | [number, number] = number>(
                   trackFillStyle.width = `${size}%`
                   trackFillStyle.height = '100%'
                 }
-                return trackFillStyle
+                return {
+                  ...trackFillStyle,
+                  ...finalStyleConfig.fill?.style,
+                }
               })() }
             />
           ) }
@@ -266,6 +273,7 @@ function InnerSlider<T extends number | [number, number] = number>(
                   vertical,
                   keyboard,
                   disabled,
+                  readOnly,
                   isDragging,
                   dragIndex,
                   pointerFocus,
@@ -285,6 +293,7 @@ function InnerSlider<T extends number | [number, number] = number>(
                   vertical,
                   keyboard,
                   disabled,
+                  readOnly,
                   isDragging,
                   dragIndex,
                   pointerFocus,
@@ -307,6 +316,7 @@ function InnerSlider<T extends number | [number, number] = number>(
                 vertical,
                 keyboard,
                 disabled,
+                readOnly,
                 isDragging,
                 dragIndex,
                 pointerFocus,

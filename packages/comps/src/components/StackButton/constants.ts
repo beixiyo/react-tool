@@ -36,3 +36,9 @@ export const sizeConfigs: Record<Exclude<Size, number>, { size: number } & Parti
 }
 
 export const ACTIVE_Z_INDEX = 49
+
+/**
+ * 判定同项双击的时间窗口（毫秒），取 macOS 默认双击间隔上限。
+ * 选中切换伴随 layout 位移动画，原生 DOM dblclick 容易丢失，改用两次 click 窗口判定
+ */
+export const DOUBLE_CLICK_INTERVAL_MS = 300

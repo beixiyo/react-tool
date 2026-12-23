@@ -44,4 +44,60 @@ describe('StackButton 受控 / 非受控', () => {
     rerender(<StackButton items={ items } activeId="c" onActiveChange={ onActiveChange } />)
     expect(isActive('C')).toBe(true)
   })
+
+  it('onItemClick 每次点击都会触发，即便重复点击当前激活项', () => {
+    const onActiveChange = vi.fn()
+    const onItemClick = vi.fn()
+    render(
+      <StackButton
+        items={ items }
+        activeId="b"
+        onActiveChange={ onActiveChange }
+        onItemClick={ onItemClick }
+      />,
+    )
+
+    fireEvent.click(screen.getByText('B'))
+    fireEvent.click(screen.getByText('B'))
+    fireEvent.click(screen.getByText('C'))
+
+    expect(onItemClick.mock.calls).toEqual([['b'], ['b'], ['c']])
+    expect(onActiveChange.mock.calls).toEqual([['c']])
+  })
+
+  it('onItemDoubleClick 在窗口内连续点击同项时触发，超时、跨项或三连击不误触发', () => {
+    vi.useFakeTimers()
+    try {
+      const onItemDoubleClick = vi.fn()
+      render(
+        <StackButton
+          items={ items }
+          onItemDoubleClick={ onItemDoubleClick }
+        />,
+      )
+
+      /** 窗口内连点两次触发一次双击；紧接着第三次点击不重复触发 */
+      fireEvent.click(screen.getByText('B'))
+      vi.advanceTimersByTime(100)
+      fireEvent.click(screen.getByText('B'))
+      vi.advanceTimersByTime(100)
+      fireEvent.click(screen.getByText('B'))
+      expect(onItemDoubleClick.mock.calls).toEqual([['b']])
+
+      /** 超过 300ms 后点击同一项不算双击 */
+      vi.advanceTimersByTime(300)
+      fireEvent.click(screen.getByText('B'))
+      expect(onItemDoubleClick.mock.calls).toEqual([['b']])
+
+      /** 窗口内跨项往返（B -> C -> B）不误判为双击 B */
+      vi.advanceTimersByTime(50)
+      fireEvent.click(screen.getByText('C'))
+      vi.advanceTimersByTime(50)
+      fireEvent.click(screen.getByText('B'))
+      expect(onItemDoubleClick.mock.calls).toEqual([['b']])
+    }
+    finally {
+      vi.useRealTimers()
+    }
+  })
 })
