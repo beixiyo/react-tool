@@ -11,6 +11,15 @@ export type LazyImgSource = {
   sizes?: string
 }
 
+/** 触发一次资源解析的原因 */
+export type LazyImgResolveReason =
+  | 'initial'
+  | 'source-updated'
+  | 'recovery'
+  | 'backoff'
+  | 'reconnect'
+  | 'manual'
+
 /** LazyImg 当前持有的图片源及其可选释放函数 */
 export type LazyImgResolvedSource = LazyImgSource & {
   /** 换源或卸载时调用，例如归还 ObjectURL 引用；异常会交给 `onDisposeError` */
@@ -22,12 +31,32 @@ export type LazyImgResolvedSource = LazyImgSource & {
    * @default false
    */
   reuseLoadedState?: boolean
+  /**
+   * 当前解析出的地址加载失败后，是否允许执行自动退避重试
+   *
+   * 明确拿到 HTTP 403/404 等业务失败时可设为 `false`，跳过无意义的短间隔重试，等待新地址或手动重试
+   * @default true
+   */
+  retryable?: boolean
 }
 
 /** 传给异步图片源解析器的当前资源上下文 */
 export type LazyImgResolveContext = LazyImgSource & {
   sourceKey: string
   signal: AbortSignal
+  /** 当前资源身份下从 0 开始的尝试次数 */
+  attempt: number
+  /** 触发本次解析的原因 */
+  reason: LazyImgResolveReason
+}
+
+/** 浏览器 `<img>` 加载失败时传给恢复钩子的上下文 */
+export type LazyImgSourceErrorContext = LazyImgSource & {
+  sourceKey: string
+  /** 当前实际渲染在 `<img>` 上的地址（可能是解析后的 `blob:` URL） */
+  resolvedSrc?: string
+  attempt: number
+  reason: LazyImgResolveReason
 }
 
 /** 支持视口懒加载、异步资源解析、错误占位与预览扩展的图片组件属性 */
@@ -66,6 +95,28 @@ export type LazyImgProps =
      * @default undefined
      */
     onDisposeError?: (error: unknown) => void
+    /**
+     * `<img>` 加载失败时的恢复钩子；返回 `true` 时不切入错误态，直接触发新一轮资源解析
+     * @default undefined
+     */
+    onSourceError?: (
+      context: LazyImgSourceErrorContext,
+    ) => boolean | void | Promise<boolean | void>
+    /**
+     * 加载失败后的自动退避重试间隔（毫秒），按顺序逐次执行
+     * @default undefined
+     */
+    retryDelays?: readonly number[]
+    /**
+     * 网络恢复（`window` 的 `online` 事件）时是否自动重试处于错误态的图片
+     * @default false
+     */
+    retryOnReconnect?: boolean
+    /**
+     * 错误占位态是否支持点击重试；开启时会渲染 `role="button"` 并阻止事件冒泡，避免误触外层预览或卡片点击（请勿在 `<button>` 或 `<a>` 内启用）
+     * @default false
+     */
+    retryOnClick?: boolean
     /**
      * loading 占位内容，支持传入 JSX
      * @default Skeleton 全屏占位

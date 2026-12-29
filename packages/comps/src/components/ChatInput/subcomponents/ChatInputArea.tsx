@@ -27,6 +27,7 @@ export const ChatInputArea = memo<ChatInputAreaProps>((
     onPressEnter,
     inputClassName,
     inputContainerClassName,
+    inputTestId,
   },
 ) => {
   const t = useT()
@@ -41,6 +42,7 @@ export const ChatInputArea = memo<ChatInputAreaProps>((
       onPressEnter={ onPressEnter }
       placeholder={ placeholder || t('chatInput.placeholder', { shortcut: formatShortcut('/') }) }
       disabled={ disabled }
+      data-testid={ inputTestId }
       autoResize={ autoResize }
       minRows={ minRows }
       maxRows={ maxRows }

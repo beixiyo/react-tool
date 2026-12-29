@@ -67,6 +67,7 @@ const InnerChatInput = ({ ref, ...props }: ChatInputProps) => {
     bottomBarClassName,
     inputClassName,
     inputContainerClassName,
+    inputTestId,
     onVoiceModeChange,
     voiceModes,
     topContent,
@@ -495,6 +496,7 @@ const InnerChatInput = ({ ref, ...props }: ChatInputProps) => {
         disabled={ disabled || !!disableInput }
         inputClassName={ inputClassName }
         inputContainerClassName={ inputContainerClassName }
+        inputTestId={ inputTestId }
       />
 
       { enableVoiceRecorder && !disableVoice && (

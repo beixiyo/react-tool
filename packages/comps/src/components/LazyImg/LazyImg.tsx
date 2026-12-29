@@ -43,6 +43,10 @@ export const LazyImg = memo<LazyImgProps>((
     resolveSource,
     onResolveError,
     onDisposeError,
+    onSourceError,
+    retryDelays,
+    retryOnReconnect = false,
+    retryOnClick = false,
     decoding = 'async',
     loading,
     errorSrc,
@@ -70,12 +74,14 @@ export const LazyImg = memo<LazyImgProps>((
   const mergedRadiusClass = extractRadiusClass(className || imgClassName)
   const {
     sourceKey,
+    attempt,
     status,
     resolvedSource,
     shouldRequest,
     handleLoad,
     handleError,
     setImgRef,
+    retry,
   } = useLazyImage({
     source: { src, srcSet, sizes },
     sourceKey: customSourceKey,
@@ -83,6 +89,9 @@ export const LazyImg = memo<LazyImgProps>((
     resolveSource,
     onResolveError,
     onDisposeError,
+    onSourceError,
+    retryDelays,
+    retryOnReconnect,
     onLoad: userOnLoad,
     onError: userOnError,
     ref: externalImgRef,
@@ -103,6 +112,27 @@ export const LazyImg = memo<LazyImgProps>((
   const handlePreviewClose = useLatestCallback(() => {
     setPreviewSourceKey(undefined)
   })
+
+  const handleErrorRetryClick = useLatestCallback((event: React.MouseEvent<HTMLDivElement>) => {
+    if (!retryOnClick) return
+
+    event.preventDefault()
+    event.stopPropagation()
+    retry()
+  })
+
+  const handleErrorRetryKeyDown = useLatestCallback((event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!retryOnClick || event.repeat) return
+    if (event.key !== 'Enter' && event.key !== ' ') return
+
+    event.preventDefault()
+    event.stopPropagation()
+    retry()
+  })
+
+  const imgElementKey = attempt === 0
+    ? sourceKey
+    : `${sourceKey}:${attempt}`
 
   const previewInitialIndex = previewImages && previewImages.length > 0
     ? Math.max(previewImages.indexOf(src), 0)
@@ -136,7 +166,7 @@ export const LazyImg = memo<LazyImgProps>((
         <div className="relative flex size-full items-center justify-center overflow-hidden">
           { /* Actual Image */ }
           <motion.img
-            key={ sourceKey }
+            key={ imgElementKey }
             { ...imgProps }
             ref={ setImgRef }
             src={ shouldRequest
@@ -188,7 +218,27 @@ export const LazyImg = memo<LazyImgProps>((
 
         { /* Error Placeholder */ }
         { showError && (
-          <div className="absolute inset-0 z-5 flex flex-col items-center justify-center text-center">
+          <div
+            role={ retryOnClick
+              ? 'button'
+              : undefined }
+            tabIndex={ retryOnClick
+              ? 0
+              : undefined }
+            aria-label={ retryOnClick
+              ? (errorText || 'Retry loading image')
+              : undefined }
+            className={ cn(
+              'absolute inset-0 z-5 flex flex-col items-center justify-center text-center',
+              retryOnClick && 'cursor-pointer transition-opacity hover:opacity-80',
+            ) }
+            onClick={ retryOnClick
+              ? handleErrorRetryClick
+              : undefined }
+            onKeyDown={ retryOnClick
+              ? handleErrorRetryKeyDown
+              : undefined }
+          >
             { showCustomErrorImage
               ? (
                 <img
@@ -223,4 +273,11 @@ export const LazyImg = memo<LazyImgProps>((
 
 LazyImg.displayName = 'LazyImg'
 
-export type { LazyImgProps, LazyImgResolveContext, LazyImgResolvedSource, LazyImgSource } from './types'
+export type {
+  LazyImgProps,
+  LazyImgResolveContext,
+  LazyImgResolvedSource,
+  LazyImgResolveReason,
+  LazyImgSource,
+  LazyImgSourceErrorContext,
+} from './types'

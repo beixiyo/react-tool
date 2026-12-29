@@ -1,2 +1,9 @@
 export { LazyImg } from './LazyImg'
-export type { LazyImgProps, LazyImgResolveContext, LazyImgResolvedSource, LazyImgSource } from './types'
+export type {
+  LazyImgProps,
+  LazyImgResolveContext,
+  LazyImgResolvedSource,
+  LazyImgResolveReason,
+  LazyImgSource,
+  LazyImgSourceErrorContext,
+} from './types'

@@ -7,7 +7,7 @@ import { BottomBarActionIcon } from './BottomBarActionIcon'
 import { useBottomBarState } from './BottomBarContext'
 import { BOTTOM_BAR_ACTION_BUTTON_CLS } from './styles'
 
-export const SendButton = memo<BottomBarActionProps>(({ className, icon }) => {
+export const SendButton = memo<BottomBarActionProps>(({ className, icon, 'data-testid': testId }) => {
   const { t, loading, disabled, actualValue, allowEmptySubmit, disableSubmit, onSubmit } = useBottomBarState()
 
   const sendDisabled = disabled || disableSubmit || (!actualValue.trim() && !allowEmptySubmit)
@@ -15,6 +15,7 @@ export const SendButton = memo<BottomBarActionProps>(({ className, icon }) => {
   return (
     <Button
       aria-label={ t('chatInput.shortcuts.send') }
+      data-testid={ testId }
       loading={ loading }
       disabled={ sendDisabled }
       variant="primary"

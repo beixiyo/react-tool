@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { createRef } from 'react'
+import { Activity, createRef } from 'react'
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { PreviewImgProps } from '../../PreviewImg/types'
 import { LazyImg } from '../index'
@@ -470,6 +470,271 @@ describe('LazyImg 加载生命周期', () => {
     fireEvent.error(customErrorImage!)
     expect(container.querySelector('svg')).not.toBeNull()
     expect(screen.getByText('加载失败')).not.toBeNull()
+  })
+
+  it('React 19 Activity 隐藏再显示后重新解析并持有引用，避免沿用已释放句柄', async () => {
+    const disposes = [vi.fn(), vi.fn()]
+    let callCount = 0
+    const resolveSource = vi.fn(() => {
+      const index = callCount++
+      return {
+        src: `/activity-blob-${index + 1}`,
+        dispose: disposes[index],
+        reuseLoadedState: index > 0,
+      }
+    })
+
+    const view = render(
+      <Activity mode="visible">
+        <LazyImg
+          lazy={ false }
+          sourceKey="activity-key"
+          src="/signed.png?v=1"
+          resolveSource={ resolveSource }
+          alt="保活图片"
+        />
+      </Activity>,
+    )
+
+    const img = screen.getByAltText('保活图片')
+    expect(img.getAttribute('src')).toBe('/activity-blob-1')
+    fireEvent.load(img)
+
+    view.rerender(
+      <Activity mode="hidden">
+        <LazyImg
+          lazy={ false }
+          sourceKey="activity-key"
+          src="/signed.png?v=1"
+          resolveSource={ resolveSource }
+          alt="保活图片"
+        />
+      </Activity>,
+    )
+    expect(disposes[0]).toHaveBeenCalledOnce()
+
+    view.rerender(
+      <Activity mode="visible">
+        <LazyImg
+          lazy={ false }
+          sourceKey="activity-key"
+          src="/signed.png?v=1"
+          resolveSource={ resolveSource }
+          alt="保活图片"
+        />
+      </Activity>,
+    )
+
+    await waitFor(() => expect(resolveSource).toHaveBeenCalledTimes(2))
+    expect(screen.getByAltText('保活图片').getAttribute('src')).toBe('/activity-blob-2')
+
+    view.unmount()
+    expect(disposes[1]).toHaveBeenCalledOnce()
+  })
+
+  it('相同 sourceKey 处于错误态时，外部传入新地址后立即重置并重新加载', async () => {
+    const resolveSource = vi.fn((context: LazyImgResolveContext) => ({
+      src: context.src,
+      retryable: false,
+    }))
+    const view = render(
+      <LazyImg
+        lazy={ false }
+        sourceKey="same-canonical-key"
+        src="/signed.png?sig=expired"
+        resolveSource={ resolveSource }
+        errorText="加载失败"
+        alt="签名刷新图片"
+      />,
+    )
+
+    fireEvent.error(screen.getByAltText('签名刷新图片'))
+    expect(screen.getByText('加载失败')).not.toBeNull()
+
+    view.rerender(
+      <LazyImg
+        lazy={ false }
+        sourceKey="same-canonical-key"
+        src="/signed.png?sig=fresh"
+        resolveSource={ resolveSource }
+        errorText="加载失败"
+        alt="签名刷新图片"
+      />,
+    )
+
+    await waitFor(() => expect(resolveSource).toHaveBeenCalledTimes(2))
+    const retriedImg = screen.getByAltText('签名刷新图片')
+    expect(retriedImg.getAttribute('src')).toBe('/signed.png?sig=fresh')
+    fireEvent.load(retriedImg)
+    expect(screen.queryByText('加载失败')).toBeNull()
+  })
+
+  it('按 retryDelays 自动退避重试，但 retryable 为 false 时跳过自动退避', async () => {
+    vi.useFakeTimers()
+    try {
+      const retryableResolve = vi.fn((context: LazyImgResolveContext) => ({
+        src: `/retry-${context.attempt}.png`,
+        retryable: true,
+      }))
+      render(
+        <LazyImg
+          lazy={ false }
+          sourceKey="backoff-key"
+          src="/signed.png"
+          resolveSource={ retryableResolve }
+          retryDelays={ [1000, 3000] }
+          alt="退避图片"
+        />,
+      )
+
+      fireEvent.error(screen.getByAltText('退避图片'))
+      expect(retryableResolve).toHaveBeenCalledTimes(1)
+
+      await act(async () => {
+        vi.advanceTimersByTime(1000)
+      })
+      expect(retryableResolve).toHaveBeenCalledTimes(2)
+      fireEvent.error(screen.getByAltText('退避图片'))
+
+      await act(async () => {
+        vi.advanceTimersByTime(3000)
+      })
+      expect(retryableResolve).toHaveBeenCalledTimes(3)
+
+      const nonRetryableResolve = vi.fn(() => ({
+        src: '/403.png',
+        retryable: false,
+      }))
+      render(
+        <LazyImg
+          lazy={ false }
+          sourceKey="no-backoff-key"
+          src="/403.png"
+          resolveSource={ nonRetryableResolve }
+          retryDelays={ [1000, 3000] }
+          alt="不可退避图片"
+        />,
+      )
+      fireEvent.error(screen.getByAltText('不可退避图片'))
+
+      await act(async () => {
+        vi.advanceTimersByTime(10_000)
+      })
+      expect(nonRetryableResolve).toHaveBeenCalledTimes(1)
+    }
+    finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('retryOnReconnect 在断网恢复时自动重试，retryOnClick 点击错误占位会阻止冒泡并重试', async () => {
+    const parentClick = vi.fn()
+    const resolveSource = vi.fn((context: LazyImgResolveContext) => ({
+      src: `/recover-${context.attempt}.png`,
+      retryable: false,
+    }))
+    render(
+      <div onClick={ parentClick }>
+        <LazyImg
+          lazy={ false }
+          sourceKey="recover-key"
+          src="/recover.png"
+          resolveSource={ resolveSource }
+          retryOnReconnect
+          retryOnClick
+          errorText="点击重试"
+          alt="恢复图片"
+        />
+      </div>,
+    )
+
+    fireEvent.error(screen.getByAltText('恢复图片'))
+    expect(screen.getByText('点击重试')).not.toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: '点击重试' }))
+    expect(parentClick).not.toHaveBeenCalled()
+    await waitFor(() => expect(resolveSource).toHaveBeenCalledTimes(2))
+
+    fireEvent.error(screen.getByAltText('恢复图片'))
+    act(() => {
+      window.dispatchEvent(new Event('online'))
+    })
+    await waitFor(() => expect(resolveSource).toHaveBeenCalledTimes(3))
+  })
+
+  it('onSourceError 返回 true 时立即重新解析而不停在错误态', async () => {
+    const resolveSource = vi.fn((context: LazyImgResolveContext) => ({
+      src: context.attempt === 0
+        ? 'blob:corrupted'
+        : 'blob:healed',
+    }))
+    const onSourceError = vi.fn(async (context) => context.resolvedSrc === 'blob:corrupted')
+
+    render(
+      <LazyImg
+        lazy={ false }
+        sourceKey="self-heal-key"
+        src="/heal.png"
+        resolveSource={ resolveSource }
+        onSourceError={ onSourceError }
+        errorText="加载失败"
+        alt="自愈图片"
+      />,
+    )
+
+    fireEvent.error(screen.getByAltText('自愈图片'))
+
+    await waitFor(() => expect(screen.getByAltText('自愈图片').getAttribute('src')).toBe('blob:healed'))
+    expect(onSourceError).toHaveBeenCalledOnce()
+    expect(screen.queryByText('加载失败')).toBeNull()
+  })
+
+  it('无 resolveSource 的普通图片重试成功后，经过 Activity 隐藏再显示不回退到骨架屏', async () => {
+    const view = render(
+      <Activity mode="visible">
+        <LazyImg
+          lazy={ false }
+          src="/retry-plain.png"
+          retryOnClick
+          loading={ <span>加载中</span> }
+          errorText="点击重试"
+          alt="普通重试图"
+        />
+      </Activity>,
+    )
+
+    fireEvent.error(screen.getByAltText('普通重试图'))
+    fireEvent.click(screen.getByRole('button', { name: '点击重试' }))
+    fireEvent.load(screen.getByAltText('普通重试图'))
+    expect(screen.queryByText('加载中')).toBeNull()
+
+    view.rerender(
+      <Activity mode="hidden">
+        <LazyImg
+          lazy={ false }
+          src="/retry-plain.png"
+          retryOnClick
+          loading={ <span>加载中</span> }
+          errorText="点击重试"
+          alt="普通重试图"
+        />
+      </Activity>,
+    )
+    view.rerender(
+      <Activity mode="visible">
+        <LazyImg
+          lazy={ false }
+          src="/retry-plain.png"
+          retryOnClick
+          loading={ <span>加载中</span> }
+          errorText="点击重试"
+          alt="普通重试图"
+        />
+      </Activity>,
+    )
+
+    expect(screen.queryByText('加载中')).toBeNull()
+    expect(screen.getByAltText('普通重试图').className).toContain('visible')
   })
 })
 

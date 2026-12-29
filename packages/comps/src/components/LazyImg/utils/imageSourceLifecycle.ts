@@ -1,6 +1,12 @@
-/** 管理单个 LazyImg 资源身份的解析、取消与释放机制 */
+/** 管理单个 LazyImg 资源身份的解析、错误自愈、取消与释放机制 */
 
-import type { LazyImgResolveContext, LazyImgResolvedSource, LazyImgSource } from '../types'
+import type {
+  LazyImgResolveContext,
+  LazyImgResolvedSource,
+  LazyImgResolveReason,
+  LazyImgSource,
+  LazyImgSourceErrorContext,
+} from '../types'
 
 /** 启动一次可取消的资源解析，并把控制器归属到当前生命周期 */
 export function startImageSourceResolution(options: StartImageSourceResolutionOptions) {
@@ -20,6 +26,8 @@ export function startImageSourceResolution(options: StartImageSourceResolutionOp
       ...source,
       sourceKey: lifecycle.sourceKey,
       signal: controller.signal,
+      attempt: lifecycle.attempt,
+      reason: lifecycle.reason,
     })
   }
   catch (error) {
@@ -33,6 +41,50 @@ export function startImageSourceResolution(options: StartImageSourceResolutionOp
   }
 
   onResolved(result)
+}
+
+/** 执行同步或异步的渲染错误恢复钩子，保证结果只在当前生命周期仍存活时生效 */
+export function runImageSourceErrorRecovery(options: RunImageSourceErrorRecoveryOptions) {
+  const {
+    lifecycle,
+    getCurrentLifecycle,
+    context,
+    onSourceError,
+    onRecover,
+    onGiveUp,
+  } = options
+
+  if (!onSourceError) {
+    onGiveUp()
+    return
+  }
+
+  let result: boolean | void | Promise<boolean | void>
+  try {
+    result = onSourceError(context)
+  }
+  catch {
+    onGiveUp()
+    return
+  }
+
+  const finish = (shouldRecover: boolean | void) => {
+    if (!isImageSourceLifecycleCurrent(lifecycle, getCurrentLifecycle())) return
+
+    if (shouldRecover) {
+      onRecover()
+      return
+    }
+
+    onGiveUp()
+  }
+
+  if (isPromiseLike(result)) {
+    void result.then(finish, () => finish(false))
+    return
+  }
+
+  finish(result)
 }
 
 /** 判断异步结果是否仍属于当前可写入的资源生命周期 */
@@ -77,6 +129,8 @@ export function disposeImageSource(
 /** 当前资源身份独占的可取消、可释放生命周期 */
 export type ImageSourceLifecycle = {
   sourceKey: string
+  attempt: number
+  reason: LazyImgResolveReason
   active: boolean
   started: boolean
   controller?: AbortController
@@ -93,8 +147,17 @@ type StartImageSourceResolutionOptions = {
   onRejected: (error: unknown) => void
 }
 
-function isPromiseLike(
-  result: LazyImgResolvedSource | Promise<LazyImgResolvedSource>,
-): result is Promise<LazyImgResolvedSource> {
-  return typeof (result as Promise<LazyImgResolvedSource>).then === 'function'
+type RunImageSourceErrorRecoveryOptions = {
+  lifecycle: ImageSourceLifecycle
+  getCurrentLifecycle: () => ImageSourceLifecycle | undefined
+  context: LazyImgSourceErrorContext
+  onSourceError?: (
+    context: LazyImgSourceErrorContext,
+  ) => boolean | void | Promise<boolean | void>
+  onRecover: () => void
+  onGiveUp: () => void
+}
+
+function isPromiseLike<T>(result: T | Promise<T>): result is Promise<T> {
+  return Boolean(result) && typeof (result as Promise<T>).then === 'function'
 }

@@ -718,6 +718,10 @@ export interface ChatInputProps {
    */
   inputContainerClassName?: string
   /**
+   * 透传到内部 textarea 的 `data-testid`，便于自动化测试定位
+   */
+  inputTestId?: string
+  /**
    * 语音模式切换回调
    */
   onVoiceModeChange?: (mode: VoiceMode) => void
@@ -775,6 +779,8 @@ export interface BottomBarActionProps {
   className?: string
   /** 替换默认图标 */
   icon?: ReactNode
+  /** 透传到动作按钮的 `data-testid`，便于自动化测试定位 */
+  'data-testid'?: string
 }
 
 /**
@@ -827,6 +833,8 @@ export type ChatInputAreaProps = {
   inputClassName?: string
   /** 见 {@link ChatInputProps.inputContainerClassName} */
   inputContainerClassName?: string
+  /** 见 {@link ChatInputProps.inputTestId} */
+  inputTestId?: string
 }
 
 export type VoiceControlStatus = 'idle' | 'recording' | 'processing' | 'review'
